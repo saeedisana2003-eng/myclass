@@ -8,13 +8,17 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'classflow.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-// Optional permanent storage in Supabase Postgres (server-side only).
-// Set SUPABASE_URL and SUPABASE_SECRET_KEY (new sb_secret_... key) in
-// Render > Environment. The legacy SUPABASE_SERVICE_ROLE_KEY is also accepted.
-// The server key is never sent to the browser.
+// Multi-teacher mode: Supabase Auth accounts, one data row per teacher.
+// Set in Render > Environment:
+//   SUPABASE_URL, SUPABASE_SECRET_KEY (sb_secret_..., server only),
+//   SUPABASE_PUBLISHABLE_KEY (sb_publishable_..., safe to expose to browser)
+// Legacy SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY are also accepted.
+// Without Supabase env vars the app runs in local single-user dev mode.
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_SERVER_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_SERVER_KEY);
+const authRequired = supabaseConfigured;
 
 const COLLECTIONS = ['classes','students','enrollments','grades','activityTypes','activities','notes','events','assignments','assignmentStatus','attendance'];
 
@@ -40,37 +44,11 @@ function defaultState() {
   };
 }
 
-let state;
-function loadLocal() {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    if (fs.existsSync(DATA_FILE)) {
-      state = Object.assign(defaultState(), JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')));
-      return;
-    }
-  } catch (e) { console.error('local load error', e.message); }
-  state = defaultState();
-  saveLocal();
-}
-function saveLocal() {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    const tmp = DATA_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
-    fs.renameSync(tmp, DATA_FILE);
-  } catch (e) { console.error('local save error', e.message); }
-}
-
 function supabaseHeaders(extra) {
-  // New sb_secret_ keys are not JWTs: Supabase expects them only in the
-  // apikey header. Legacy service_role JWTs go in apikey + Authorization.
-  const headers = {
-    apikey: SUPABASE_SERVER_KEY,
-    'Content-Type': 'application/json'
-  };
-  if (!SUPABASE_SERVER_KEY.startsWith('sb_')) {
-    headers.Authorization = 'Bearer ' + SUPABASE_SERVER_KEY;
-  }
+  // New sb_secret_ keys are not JWTs: only in the apikey header.
+  // Legacy service_role JWTs go in apikey + Authorization.
+  const headers = { apikey: SUPABASE_SERVER_KEY, 'Content-Type': 'application/json' };
+  if (!SUPABASE_SERVER_KEY.startsWith('sb_')) headers.Authorization = 'Bearer ' + SUPABASE_SERVER_KEY;
   return Object.assign(headers, extra || {});
 }
 
@@ -79,78 +57,109 @@ async function supabaseFetch(urlPath, options) {
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
     return await fetch(SUPABASE_URL + urlPath, Object.assign({}, options, { signal: controller.signal }));
-  } finally {
-    clearTimeout(timer);
-  }
+  } finally { clearTimeout(timer); }
 }
 
-let supabaseSaveTimer = null;
-let supabaseSaving = false;
-let supabaseDirty = false;
+// ---- per-teacher state cache ----
+const userStates = new Map(); // userId -> { state, saving, dirty, timer, loaded }
 
-async function pushToSupabase() {
-  if (!supabaseConfigured) return;
-  if (supabaseSaving) { supabaseDirty = true; return; }
-  supabaseSaving = true;
-  supabaseDirty = false;
+async function loadUserState(userId) {
+  let entry = userStates.get(userId);
+  if (entry && entry.loaded) return entry;
+  entry = entry || { state: defaultState(), saving: false, dirty: false, timer: null, loaded: false };
+  userStates.set(userId, entry);
+  const res = await supabaseFetch('/rest/v1/myclass_user_state?user_id=eq.' + encodeURIComponent(userId) + '&select=data', {
+    method: 'GET', headers: supabaseHeaders()
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error('Supabase load failed: ' + res.status + ' ' + text.slice(0, 200));
+  }
+  const rows = await res.json();
+  if (Array.isArray(rows) && rows.length && rows[0].data && Array.isArray(rows[0].data.classes)) {
+    entry.state = Object.assign(defaultState(), rows[0].data);
+  } else {
+    entry.state = defaultState();
+    await pushUserState(userId, entry);
+  }
+  entry.loaded = true;
+  return entry;
+}
+
+async function pushUserState(userId, entry) {
+  if (entry.saving) { entry.dirty = true; return; }
+  entry.saving = true;
+  entry.dirty = false;
   try {
-    const res = await supabaseFetch('/rest/v1/myclass_state?on_conflict=id', {
+    const res = await supabaseFetch('/rest/v1/myclass_user_state?on_conflict=user_id', {
       method: 'POST',
       headers: supabaseHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
-      body: JSON.stringify({ id: 1, data: state, updated_at: new Date().toISOString() })
+      body: JSON.stringify({ user_id: userId, data: entry.state, updated_at: new Date().toISOString() })
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
       console.error('Supabase save failed:', res.status, text.slice(0, 300));
-      supabaseDirty = true;
+      entry.dirty = true;
     }
   } catch (e) {
     console.error('Supabase save error:', e.message);
-    supabaseDirty = true;
+    entry.dirty = true;
   } finally {
-    supabaseSaving = false;
-    if (supabaseDirty) scheduleSupabaseSave(3000);
+    entry.saving = false;
+    if (entry.dirty) scheduleUserSave(userId, entry, 3000);
   }
 }
 
-function scheduleSupabaseSave(delay) {
-  if (!supabaseConfigured) return;
-  clearTimeout(supabaseSaveTimer);
-  supabaseSaveTimer = setTimeout(pushToSupabase, delay == null ? 500 : delay);
+function scheduleUserSave(userId, entry, delay) {
+  clearTimeout(entry.timer);
+  entry.timer = setTimeout(() => pushUserState(userId, entry), delay == null ? 500 : delay);
 }
 
-function save() {
-  saveLocal();
-  scheduleSupabaseSave();
-}
-
-async function load() {
-  loadLocal();
-  if (!supabaseConfigured) {
-    console.log('Storage: local JSON file only (Supabase env vars not set)');
-    return;
-  }
+// ---- local single-user dev mode ----
+let localState = null;
+function loadLocal() {
   try {
-    const res = await supabaseFetch('/rest/v1/myclass_state?id=eq.1&select=data', {
-      method: 'GET',
-      headers: supabaseHeaders()
-    });
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      console.error('Supabase load failed, using local cache:', res.status, text.slice(0, 300));
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (fs.existsSync(DATA_FILE)) {
+      localState = Object.assign(defaultState(), JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')));
       return;
     }
-    const rows = await res.json();
-    if (Array.isArray(rows) && rows.length && rows[0].data && Array.isArray(rows[0].data.classes)) {
-      state = Object.assign(defaultState(), rows[0].data);
-      saveLocal();
-      console.log('Storage: loaded state from Supabase');
-    } else {
-      console.log('Storage: Supabase table empty, uploading current local state');
-      await pushToSupabase();
-    }
+  } catch (e) { console.error('local load error', e.message); }
+  localState = defaultState();
+  saveLocal();
+}
+function saveLocal() {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = DATA_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(localState, null, 2));
+    fs.renameSync(tmp, DATA_FILE);
+  } catch (e) { console.error('local save error', e.message); }
+}
+
+// ---- auth: verify the teacher JWT with Supabase Auth ----
+const tokenCache = new Map(); // sha256(token) -> { user, expires }
+async function verifyUser(req) {
+  const auth = String(req.headers.authorization || '');
+  if (!auth.startsWith('Bearer ') || auth.length < 20) return null;
+  const token = auth.slice(7).trim();
+  const hash = crypto.createHash('sha256').update(token).digest('hex');
+  const cached = tokenCache.get(hash);
+  if (cached && cached.expires > Date.now()) return cached.user;
+  try {
+    const res = await supabaseFetch('/auth/v1/user', {
+      method: 'GET',
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY || SUPABASE_SERVER_KEY, Authorization: 'Bearer ' + token }
+    });
+    if (!res.ok) return null;
+    const user = await res.json();
+    if (!user || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user.id || '')) return null;
+    tokenCache.set(hash, { user, expires: Date.now() + 60 * 1000 });
+    if (tokenCache.size > 500) tokenCache.clear();
+    return user;
   } catch (e) {
-    console.error('Supabase load error, using local cache:', e.message);
+    console.error('auth verify error:', e.message);
+    return null;
   }
 }
 
@@ -168,7 +177,7 @@ function readBody(req) {
   });
 }
 
-function stats() {
+function stats(state) {
   const active = state.classes.filter(c => c.status !== 'archived');
   const recorded = state.grades.filter(g => g.status !== 'absent' && typeof g.value === 'number');
   const avg = recorded.length ? recorded.reduce((s,g)=>s+g.value,0)/recorded.length : null;
@@ -189,14 +198,39 @@ const server = http.createServer(async (req, res) => {
   const parts = url.pathname.split('/').filter(Boolean);
   try {
     if (parts[0] === 'api') {
-      if (url.pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, storage: supabaseConfigured ? 'supabase' : 'local' });
+      if (url.pathname === '/api/health' && req.method === 'GET') {
+        return send(res, 200, { ok: true, storage: supabaseConfigured ? 'supabase' : 'local', auth: authRequired ? 'multi-teacher' : 'local' });
+      }
+      if (url.pathname === '/api/config' && req.method === 'GET') {
+        // Only public values: the publishable key is designed for browsers.
+        return send(res, 200, {
+          authRequired,
+          supabaseUrl: authRequired ? SUPABASE_URL : '',
+          publishableKey: authRequired ? SUPABASE_PUBLISHABLE_KEY : ''
+        });
+      }
+
+      // Resolve whose data this request touches.
+      let entry, save;
+      if (authRequired) {
+        const user = await verifyUser(req);
+        if (!user) return send(res, 401, { error: 'Login required' });
+        entry = await loadUserState(user.id);
+        save = () => scheduleUserSave(user.id, entry);
+      } else {
+        if (!localState) loadLocal();
+        entry = { get state() { return localState; }, set state(v) { localState = v; } };
+        save = saveLocal;
+      }
+      const state = entry.state;
+
       if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, state);
-      if (url.pathname === '/api/stats' && req.method === 'GET') return send(res, 200, stats());
+      if (url.pathname === '/api/stats' && req.method === 'GET') return send(res, 200, stats(state));
       if (url.pathname === '/api/backup' && req.method === 'GET') return send(res, 200, state);
       if (url.pathname === '/api/restore' && req.method === 'POST') {
         const body = await readBody(req);
         if (!body || typeof body !== 'object' || !Array.isArray(body.classes)) return send(res, 400, { error: 'Invalid backup file' });
-        state = Object.assign(defaultState(), body);
+        entry.state = Object.assign(defaultState(), body);
         save();
         return send(res, 200, { ok: true });
       }
@@ -238,14 +272,12 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'DELETE') {
           const removed = state[col].splice(idx, 1)[0];
           if (col === 'classes') {
-            const enr = state.enrollments.filter(e => e.classId === removed.id).map(e => e.id);
             state.enrollments = state.enrollments.filter(e => e.classId !== removed.id);
             state.grades = state.grades.filter(g => g.classId !== removed.id);
             state.activities = state.activities.filter(a => a.classId !== removed.id);
             state.attendance = state.attendance.filter(a => a.classId !== removed.id);
             state.assignments = state.assignments.filter(a => a.classId !== removed.id);
             state.events = state.events.filter(e => e.classId !== removed.id);
-            void enr;
           }
           if (col === 'students') {
             state.enrollments = state.enrollments.filter(e => e.studentId !== removed.id);
@@ -273,10 +305,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-load().then(() => {
-  server.listen(PORT, () => console.log('MyClass listening on ' + PORT));
-}).catch(e => {
-  console.error('startup load error', e.message);
-  if (!state) state = defaultState();
-  server.listen(PORT, () => console.log('MyClass listening on ' + PORT));
-});
+if (!authRequired) {
+  loadLocal();
+  console.log('Storage: local single-user dev mode (Supabase env vars not set)');
+} else if (!SUPABASE_PUBLISHABLE_KEY) {
+  console.log('WARNING: SUPABASE_PUBLISHABLE_KEY is not set; teachers cannot log in until it is added in Render > Environment');
+}
+server.listen(PORT, () => console.log('MyClass listening on ' + PORT));

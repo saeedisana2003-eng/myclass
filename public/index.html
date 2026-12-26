@@ -119,6 +119,22 @@ body[data-theme="dark"] .pick-item{background:rgba(255,255,255,.08);border-color
 .pick-item input{width:auto}
 .cal-ev{display:block;margin-top:4px;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.cal-cell{min-height:56px;padding:5px;border-radius:12px}.cal-cell .d{font-size:14px}.cal-ev{font-size:10px;padding:1px 5px}}
+.login-bg{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--primary) 16%,transparent),transparent 60%),radial-gradient(800px 480px at 0% 110%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),var(--bg)}
+.login-card{width:100%;max-width:380px;text-align:center;padding:34px 28px;border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.2) 45%,rgba(255,255,255,.32));backdrop-filter:blur(24px) saturate(130%);-webkit-backdrop-filter:blur(24px) saturate(130%);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 48px rgba(20,60,40,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+.login-card .logo{margin:0 0 6px;font-size:32px}
+.login-card input{width:100%;text-align:center;margin:14px 0 10px;padding:13px}
+.login-card .btn{width:100%;padding:13px}
+.login-err{color:var(--danger);min-height:22px;font-size:14px;margin:4px 0}
+.login-langs{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.login-langs button{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.45);color:var(--text);border-radius:99px;padding:5px 14px;cursor:pointer;font-weight:700}
+.login-langs button.on{background:var(--primary);color:#fff}
+.login-card input{margin:6px 0}
+.login-tabs{display:flex;gap:6px;justify-content:center;margin:14px 0 8px}
+.login-tabs button{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.45);color:var(--text);border-radius:99px;padding:7px 20px;cursor:pointer;font-weight:700}
+.login-tabs button.on{background:var(--primary);color:#fff}
+.login-link{background:none;border:0;color:var(--primary);cursor:pointer;font-weight:700;margin-top:12px;font:inherit}
+.login-ok{color:var(--primary);min-height:22px;font-size:14px;margin:4px 0;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -128,13 +144,105 @@ body[data-theme="dark"] .pick-item{background:rgba(255,255,255,.08);border-color
 <div class="topbar"><h1 id="title"></h1>
 <div class="search"><input id="globalSearch" placeholder="جستجو..."><div class="search-results" id="searchResults" hidden></div></div>
 <button class="btn secondary" id="langBtn">EN</button>
-<button class="btn secondary" id="themeBtn">🌙</button></div>
+<button class="btn secondary" id="themeBtn">🌙</button>
+<span id="teacherName" class="muted" style="font-weight:700"></span><button class="btn secondary" id="logoutBtn" hidden>خروج</button></div>
 <div id="view"><div class="empty">در حال بارگذاری...</div></div>
 </main></div>
 <nav class="bottomnav" id="bottomnav"></nav>
+<div id="loginRoot" hidden></div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
 <script>
 let S=null, view='dashboard', profileId=null, classDetailId=null;
+let AUTH={authRequired:false,authenticated:true,user:null};
+let CONFIG={authRequired:false,supabaseUrl:'',publishableKey:''};
+let SESSION=null;
+try{SESSION=JSON.parse(localStorage.getItem('myclass-session')||'null');}catch(e){SESSION=null;}
+const LOGIN_T={
+fa:{sub:'برای هر معلم، حساب جدا؛ فقط کلاس‌های خودت را می‌بینی',login:'ورود',register:'ثبت‌نام',name:'نام و نام خانوادگی',email:'ایمیل',phone:'شماره تلفن (اختیاری)',pass:'رمز عبور',enter:'ورود',create:'ساختن حساب',forgot:'رمز را فراموش کرده‌ام',logout:'خروج',wrong:'ایمیل یا رمز اشتباه است',exists:'با این ایمیل قبلاً حساب ساخته شده؛ وارد شو',weak:'رمز باید حداقل ۶ حرف باشد',checkEmail:'حسابت ساخته شد؛ ایمیلت را باز کن و روی لینک تأیید بزن، بعد وارد شو',resetSent:'لینک بازیابی رمز به ایمیلت فرستاده شد',enterEmail:'اول ایمیلت را بنویس',newPass:'رمز جدید',savePass:'ذخیره رمز جدید',passSaved:'رمز جدید ذخیره شد ✓',setup:'تنظیمات سرور کامل نیست؛ مدیر سایت باید SUPABASE_PUBLISHABLE_KEY را در Render اضافه کند',generic:'خطایی پیش آمد؛ دوباره امتحان کن',account:'حساب معلم'},
+en:{sub:'A separate account for every teacher; you only see your own classes',login:'Log in',register:'Register',name:'Full name',email:'Email',phone:'Phone (optional)',pass:'Password',enter:'Log in',create:'Create account',forgot:'Forgot password',logout:'Log out',wrong:'Wrong email or password',exists:'An account with this email already exists; log in',weak:'Password must be at least 6 characters',checkEmail:'Account created; open your email, tap the confirmation link, then log in',resetSent:'A password reset link was sent to your email',enterEmail:'Enter your email first',newPass:'New password',savePass:'Save new password',passSaved:'New password saved ✓',setup:'Server setup is incomplete; the site admin must add SUPABASE_PUBLISHABLE_KEY in Render',generic:'Something went wrong; try again',account:'Teacher account'},
+ckb:{sub:'بۆ هەر مامۆستایەک هەژمارێکی جیا؛ تەنها پۆلەکانی خۆت دەبینیت',login:'چوونەژوورەوە',register:'تۆمارکردن',name:'ناو و ناوی خێزان',email:'ئیمەیڵ',phone:'ژمارەی تەلەفۆن (ئارەزوومەندانە)',pass:'وشەی نهێنی',enter:'چوونەژوورەوە',create:'دروستکردنی هەژمار',forgot:'وشەی نهێنیم لەبیر چووە',logout:'چوونەدەرەوە',wrong:'ئیمەیڵ یان وشەی نهێنی هەڵەیە',exists:'بەم ئیمەیڵە پێشتر هەژمار دروست کراوە؛ بچۆرە ژوورەوە',weak:'وشەی نهێنی دەبێت لانیکەم ٦ پیت بێت',checkEmail:'هەژمارەکەت دروست کرا؛ ئیمەیڵەکەت بکەرەوە و کلیک لەسەر لینکی پشتڕاستکردنەوە بکە، پاشان بچۆرە ژوورەوە',resetSent:'لینکی گەڕاندنەوەی وشەی نهێنی بۆ ئیمەیڵەکەت نێردرا',enterEmail:'سەرەتا ئیمەیڵەکەت بنووسە',newPass:'وشەی نهێنیی نوێ',savePass:'پاشەکەوتکردنی وشەی نهێنیی نوێ',passSaved:'وشەی نهێنیی نوێ پاشەکەوت کرا ✓',setup:'ڕێکخستنی سێرڤەر تەواو نییە؛ بەڕێوەبەری ماڵپەڕەکە دەبێت SUPABASE_PUBLISHABLE_KEY لە Render زیاد بکات',generic:'هەڵەیەک ڕوویدا؛ دووبارە هەوڵ بدە',account:'هەژماری مامۆستا'}};
+let loginLang=localStorage.getItem('myclass-login-lang')||'fa';
+let authMode='login', authMsg='', authErr='';
+function saveSession(sess){SESSION=sess;if(sess)localStorage.setItem('myclass-session',JSON.stringify(sess));else localStorage.removeItem('myclass-session');
+ AUTH.user=sess?sess.user:null;AUTH.authenticated=Boolean(sess&&sess.access_token);}
+async function sbAuth(path,body,token){const r=await fetch(CONFIG.supabaseUrl+path,{method:'POST',
+ headers:{'Content-Type':'application/json',apikey:CONFIG.publishableKey,...(token?{Authorization:'Bearer '+token}:{})},
+ body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));return{r,d};}
+function sessionFrom(d){return{access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600),user:d.user};}
+async function refreshSession(){if(!SESSION||!SESSION.refresh_token)return false;
+ try{const{r,d}=await sbAuth('/auth/v1/token?grant_type=refresh_token',{refresh_token:SESSION.refresh_token});
+  if(r.ok&&d.access_token){saveSession(sessionFrom(d));return true;}}catch(e){}
+ saveSession(null);return false;}
+async function ensureFresh(){if(!AUTH.authRequired)return true;
+ if(!SESSION||!SESSION.access_token)return false;
+ if(SESSION.expires_at&&SESSION.expires_at<Math.floor(Date.now()/1000)+60)return refreshSession();
+ return true;}
+function teacherLabel(){const u=AUTH.user;if(!u)return'';
+ return (u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||u.email||'';}
+function showLogin(mode){if(mode)authMode=mode;const L=LOGIN_T[loginLang]||LOGIN_T.fa;
+ document.documentElement.lang=loginLang;document.documentElement.dir=loginLang==='en'?'ltr':'rtl';
+ const root=document.getElementById('loginRoot');root.hidden=false;
+ const reg=authMode==='register', rec=authMode==='recovery';
+ root.innerHTML='<div class="login-bg"><form class="login-card" id="loginForm"><div class="logo">My<span>Class</span></div>'+
+ '<p class="muted" style="margin:0">'+L.sub+'</p>'+
+ (rec?'':'<div class="login-tabs"><button type="button" class="'+(!reg?'on':'')+'" onclick="showLogin(\'login\')">'+L.login+'</button>'+
+ '<button type="button" class="'+(reg?'on':'')+'" onclick="showLogin(\'register\')">'+L.register+'</button></div>')+
+ (reg?'<input id="authName" placeholder="'+L.name+'" autocomplete="name" required>':'')+
+ (rec?'':'<input type="email" id="authEmail" placeholder="'+L.email+'" autocomplete="email" required dir="ltr">')+
+ (reg?'<input id="authPhone" placeholder="'+L.phone+'" autocomplete="tel" dir="ltr">':'')+
+ '<input type="password" id="authPass" placeholder="'+(rec?L.newPass:L.pass)+'" autocomplete="'+(reg||rec?'new-password':'current-password')+'" required minlength="6">'+
+ '<div class="login-err">'+authErr+'</div><div class="login-ok">'+authMsg+'</div>'+
+ '<button class="btn" type="submit">'+(rec?L.savePass:reg?L.create:L.enter)+'</button>'+
+ (rec||reg?'':'<br><button type="button" class="login-link" onclick="forgotPass()">'+L.forgot+'</button>')+
+ '<div class="login-langs">'+[['fa','فارسی'],['en','English'],['ckb','کوردی']].map(x=>'<button type="button" class="'+(loginLang===x[0]?'on':'')+'" onclick="setLoginLang(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div></form></div>';
+ document.getElementById('loginForm').onsubmit=submitAuth;}
+async function submitAuth(e){e.preventDefault();const L=LOGIN_T[loginLang]||LOGIN_T.fa;authErr='';authMsg='';
+ if(!CONFIG.publishableKey){authErr=L.setup;showLogin();return;}
+ const pass=document.getElementById('authPass').value;
+ try{
+  if(authMode==='recovery'){
+   const r=await fetch(CONFIG.supabaseUrl+'/auth/v1/user',{method:'PUT',
+    headers:{'Content-Type':'application/json',apikey:CONFIG.publishableKey,Authorization:'Bearer '+SESSION.access_token},
+    body:JSON.stringify({password:pass})});
+   if(!r.ok)throw new Error('x');
+   authMsg=L.passSaved;authMode='login';history.replaceState(null,'',location.pathname);
+   document.getElementById('loginRoot').hidden=true;await load();return;}
+  const email=document.getElementById('authEmail').value.trim();
+  if(authMode==='register'){
+   const name=document.getElementById('authName').value.trim();
+   const phone=document.getElementById('authPhone').value.trim();
+   const{r,d}=await sbAuth('/auth/v1/signup',{email,password:pass,data:{full_name:name,phone}});
+   if(!r.ok){authErr=/already|exists/i.test(d.msg||d.message||'')?L.exists:/password/i.test(d.msg||d.message||'')?L.weak:L.generic;showLogin();return;}
+   if(d.access_token){saveSession(sessionFrom(d));document.getElementById('loginRoot').hidden=true;await load();return;}
+   authMsg=L.checkEmail;authMode='login';showLogin();return;}
+  const{r,d}=await sbAuth('/auth/v1/token?grant_type=password',{email,password:pass});
+  if(!r.ok||!d.access_token){authErr=L.wrong;showLogin();return;}
+  saveSession(sessionFrom(d));document.getElementById('loginRoot').hidden=true;await load();
+ }catch(err){authErr=L.generic;showLogin();}}
+async function forgotPass(){const L=LOGIN_T[loginLang]||LOGIN_T.fa;authErr='';authMsg='';
+ const email=(document.getElementById('authEmail')||{}).value||'';
+ if(!email.trim()){authErr=L.enterEmail;showLogin();return;}
+ try{await sbAuth('/auth/v1/recover',{email:email.trim()});}catch(e){}
+ authMsg=L.resetSent;showLogin();}
+function setLoginLang(l){loginLang=l;localStorage.setItem('myclass-login-lang',l);showLogin();}
+async function doLogout(){try{if(SESSION&&SESSION.access_token)await sbAuth('/auth/v1/logout',{},SESSION.access_token);}catch(e){}
+ saveSession(null);S=null;authMsg='';authErr='';showLogin('login');}
+async function boot(){try{const r=await fetch('/api/config');CONFIG=await r.json();}catch(e){}
+ AUTH.authRequired=Boolean(CONFIG.authRequired);
+ // Confirmation / password-recovery links land here with tokens in the hash.
+ if(location.hash.includes('access_token=')){const h=new URLSearchParams(location.hash.slice(1));
+  saveSession({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),
+   expires_at:Math.floor(Date.now()/1000)+Number(h.get('expires_in')||3600),user:null});
+  if(h.get('type')==='recovery'){showLogin('recovery');return;}
+  history.replaceState(null,'',location.pathname);}
+ if(AUTH.authRequired){
+  if(!(await ensureFresh())){showLogin('login');return;}
+  // Fill in teacher name/email if session came from a link.
+  if(!AUTH.user){try{const r=await fetch(CONFIG.supabaseUrl+'/auth/v1/user',
+   {headers:{apikey:CONFIG.publishableKey,Authorization:'Bearer '+SESSION.access_token}});
+   if(r.ok){SESSION.user=await r.json();saveSession(SESSION);}}catch(e){}}
+ }
+ await load();}
 const MONTHS=['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد'];
 const T={fa:{dashboard:'داشبورد',classes:'کلاس‌ها',students:'دانش‌آموزان',gradebook:'دفتر نمره',calendar:'تقویم، تکلیف و حضور و غیاب',reports:'گزارش‌ها',settings:'تنظیمات',search:'جستجوی دانش‌آموز، کلاس، تلفن...',save:'ذخیره',cancel:'انصراف',del:'حذف',edit:'ویرایش',add:'افزودن',empty:'هنوز چیزی ثبت نشده است.'},
 en:{dashboard:'Dashboard',classes:'Classes',students:'Students',gradebook:'Gradebook',calendar:'Calendar, Homework & Attendance',reports:'Reports',settings:'Settings',search:'Search student, class, phone...',save:'Save',cancel:'Cancel',del:'Delete',edit:'Edit',add:'Add',empty:'Nothing recorded yet.'},
@@ -216,9 +324,16 @@ const lang=()=> (S&&S.settings.language)||'fa';
 const t=k=>T[lang()][k]||k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=> n===null||n===undefined||isNaN(n)?'—':(Math.round(n*100)/100).toLocaleString(lang()==='en'?'en-US':'fa-IR');
-async function api(method,path,body){const r=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'خطا');return d;}
+async function api(method,path,body,retried){await ensureFresh();
+ const headers={'Content-Type':'application/json'};
+ if(AUTH.authRequired&&SESSION&&SESSION.access_token)headers.Authorization='Bearer '+SESSION.access_token;
+ const r=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&AUTH.authRequired){if(!retried&&await refreshSession())return api(method,path,body,true);
+  saveSession(null);showLogin('login');}
+ if(!r.ok)throw new Error(d.error||'خطا');return d;}
 async function load(){S=await api('GET','/api/state');applySettings();render();}
-function applySettings(){document.body.dataset.theme=S.settings.theme;document.body.dataset.palette=S.settings.palette;document.documentElement.lang=lang();document.documentElement.dir=lang()==='en'?'ltr':'rtl';document.getElementById('globalSearch').placeholder=t('search');document.getElementById('langBtn').textContent=lang()==='fa'?'EN':lang()==='en'?'کوردی':'فا';startTranslateObserver();}
+function applySettings(){document.body.dataset.theme=S.settings.theme;document.body.dataset.palette=S.settings.palette;document.documentElement.lang=lang();document.documentElement.dir=lang()==='en'?'ltr':'rtl';document.getElementById('globalSearch').placeholder=t('search');document.getElementById('langBtn').textContent=lang()==='fa'?'EN':lang()==='en'?'کوردی':'فا';document.getElementById('logoutBtn').textContent=(LOGIN_T[lang()]||LOGIN_T.fa).logout;document.getElementById('logoutBtn').hidden=!AUTH.authRequired;document.getElementById('teacherName').textContent=AUTH.authRequired?teacherLabel():'';startTranslateObserver();}
 function toast(msg){document.getElementById('toastRoot').innerHTML='<div class="toast">'+esc(tr(msg))+'</div>';setTimeout(()=>document.getElementById('toastRoot').innerHTML='',2600);}
 const studentName=id=>{const s=S.students.find(x=>x.id===id);return s?s.firstName+' '+s.lastName:'—';};
 const className=id=>{const c=S.classes.find(x=>x.id===id);return c?c.name:'—';};
@@ -530,7 +645,10 @@ function renderSettings(el){const s=S.settings;
  '<label>ترم ۱ <input id="wT1" type="number" style="width:80px" value="'+s.weights.term1+'"></label>'+
  '<label>ترم ۲ <input id="wT2" type="number" style="width:80px" value="'+s.weights.term2+'"></label></div><br>'+
  '<button class="btn" onclick="saveSettings()">'+t('save')+'</button></div>'+
- '<div class="card"><h3>پشتیبان‌گیری</h3><div class="row"><button class="btn secondary" onclick="downloadBackup()">دانلود پشتیبان</button>'+
+ (AUTH.authRequired
+  ? '<div class="card"><h3>'+(LOGIN_T[lang()]||LOGIN_T.fa).account+'</h3><p class="muted">'+esc(teacherLabel())+(AUTH.user&&AUTH.user.email&&teacherLabel()!==AUTH.user.email?' · '+esc(AUTH.user.email):'')+'</p><button class="btn secondary" onclick="doLogout()">'+(LOGIN_T[lang()]||LOGIN_T.fa).logout+'</button></div>'
+  : '<div class="card"><h3>'+(LOGIN_T[lang()]||LOGIN_T.fa).account+'</h3><p class="muted">⚠️ '+(lang()==='en'?'Local mode: Supabase is not configured, so there are no teacher accounts and data stays on this server only.':lang()==='ckb'?'دۆخی ناوخۆیی: Supabase ڕێک نەخراوە، بۆیە هەژماری مامۆستا نییە و زانیارییەکان تەنها لەم سێرڤەرەدا دەمێننەوە.':'حالت محلی: Supabase تنظیم نشده، پس حساب معلم وجود ندارد و اطلاعات فقط روی همین سرور می‌ماند.')+'</p></div>')+
+'<div class="card"><h3>پشتیبان‌گیری</h3><div class="row"><button class="btn secondary" onclick="downloadBackup()">دانلود پشتیبان</button>'+
  '<label class="btn secondary" style="cursor:pointer">بازیابی پشتیبان<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div>'+
  '<p class="muted">روی Render رایگان، دیسک موقتی است؛ هر چند وقت یک بار پشتیبان دانلود کن.</p></div>';}
 function pickPalette(btn){document.querySelectorAll('.palette-opt').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
@@ -551,7 +669,8 @@ document.getElementById('globalSearch').addEventListener('input',e=>{const q=e.t
  box.innerHTML=studs.map(s=>'<button onclick="openProfile(\''+s.id+'\');document.getElementById(\'searchResults\').hidden=true">🎓 '+esc(s.firstName+' '+s.lastName)+'</button>').join('')+
   clss.map(c=>'<button onclick="openClass(\''+c.id+'\');document.getElementById(\'searchResults\').hidden=true">🏫 '+esc(c.name)+'</button>').join('')||'<button>چیزی پیدا نشد</button>';
  box.hidden=false;});
-load().catch(e=>{document.getElementById('view').innerHTML='<div class="card empty">خطا در بارگذاری: '+esc(e.message)+'</div>';});
+document.getElementById('logoutBtn').onclick=doLogout;
+boot().catch(e=>{document.getElementById('view').innerHTML='<div class="card empty">خطا در بارگذاری: '+esc(e.message)+'</div>';});
 </script>
 </body>
 </html>
