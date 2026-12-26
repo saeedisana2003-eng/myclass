@@ -1,0 +1,1 @@
+{"name": "myclass", "version": "1.0.0", "private": true, "description": "MyClass - class, student, grades and points management for a teacher", "main": "server.js", "scripts": {"start": "node server.js"}, "engines": {"node": ">=18"}}

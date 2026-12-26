@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyClass | مای کلاس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f8f5;--card:rgba(255,255,255,.82);--text:#1d2b22;--muted:#6b7a70;--primary:#1d9e62;--accent:#f28c28;--border:#dce8df;--danger:#d64545;--shadow:0 8px 28px rgba(20,60,40,.08)}
+body[data-palette="pink"]{--bg:#fdf4f8;--primary:#d65a9e;--accent:#7c5cd6;--border:#f3dce9}
+body[data-palette="gray"]{--bg:#f3f3f3;--primary:#333;--accent:#8a8a8a;--border:#e2e2e2}
+body[data-palette="navy"]{--bg:#f2f4f9;--primary:#1e3a6e;--accent:#c9a227;--border:#dbe2ef}
+body[data-palette="cream"]{--bg:#faf6ef;--primary:#8a5a33;--accent:#d9b98a;--border:#eee2d0}
+body[data-theme="dark"]{--bg:#141a16;--card:rgba(30,38,33,.9);--text:#eef4ef;--muted:#a7b5ab;--border:#2e3a32;--shadow:0 8px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;font-family:Vazirmatn,Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+[dir="ltr"] body,html[dir="ltr"] body{font-family:Inter,Vazirmatn,system-ui,sans-serif}
+a{color:var(--primary)}button,input,select,textarea{font:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:230px;flex:0 0 230px;padding:20px 14px;background:var(--card);backdrop-filter:blur(14px);border-inline-end:1px solid var(--border);position:sticky;top:0;height:100vh}
+.logo{font-size:26px;font-weight:800;color:var(--primary);margin:4px 8px 22px}.logo span{color:var(--accent)}
+.nav button{display:flex;width:100%;gap:10px;align-items:center;padding:11px 12px;margin:4px 0;border:0;border-radius:14px;background:transparent;color:var(--text);cursor:pointer;text-align:start}
+.nav button.active{background:var(--primary);color:#fff}
+.main{flex:1;padding:22px;max-width:1200px;margin:0 auto;width:100%}
+.topbar{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.topbar h1{font-size:24px;margin:0;flex:1}
+.search{flex:0 1 320px;position:relative}.search input{width:100%}
+input,select,textarea{padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
+.btn{background:var(--primary);color:#fff;border:0;padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:700}
+.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn.accent{background:var(--accent)} .btn.danger{background:var(--danger)} .btn.small{padding:6px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.stat b{font-size:30px;display:block;color:var(--primary)} .stat span{color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:start}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{margin:2px 0}
+.muted{color:var(--muted)} .empty{text-align:center;padding:36px;color:var(--muted)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--border);font-size:12px}
+.badge.pos{background:#d9f2e4;color:#146c43}.badge.neg{background:#fbe0e0;color:#a33}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal{background:var(--bg);border-radius:20px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.modal label{display:block;margin:12px 0 4px;font-weight:600}.modal input,.modal select,.modal textarea{width:100%}
+.toast{position:fixed;bottom:84px;inset-inline-start:50%;transform:translateX(50%);background:var(--primary);color:#fff;padding:11px 20px;border-radius:14px;z-index:60;box-shadow:var(--shadow)}
+html[dir="rtl"] .toast{transform:translateX(-50%)}
+.bottomnav{display:none}
+.search-results{position:absolute;top:110%;inset-inline:0;background:var(--bg);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);z-index:40;overflow:hidden}
+.search-results button{display:block;width:100%;text-align:start;padding:10px 12px;border:0;background:transparent;color:var(--text);cursor:pointer}
+.search-results button:hover{background:var(--border)}
+@media(max-width:760px){.sidebar{display:none}.main{padding:14px 14px 92px}.bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--card);backdrop-filter:blur(14px);border-top:1px solid var(--border);z-index:45;justify-content:space-around;padding:6px 2px}
+.bottomnav button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:6px 4px;border-radius:10px}.bottomnav button.active{color:var(--primary);font-weight:800}}
+@media print{.sidebar,.bottomnav,.topbar,.no-print{display:none!important}.main{padding:0}}
+
+/* iOS 26 liquid glass */
+body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--primary) 22%,transparent),transparent 60%),radial-gradient(800px 480px at 0% 110%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+.card,.sidebar,.bottomnav,.modal,.search-results{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,rgba(255,255,255,.30));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 36px rgba(20,60,40,.12),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25)}
+body[data-theme="dark"] .card,body[data-theme="dark"] .sidebar,body[data-theme="dark"] .bottomnav,body[data-theme="dark"] .modal,body[data-theme="dark"] .search-results{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 45%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.22);box-shadow:0 12px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn{border-radius:99px;box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
+.btn.secondary{background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.22));backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 18px rgba(20,60,40,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+body[data-theme="dark"] .btn.secondary{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.25)}
+input,select,textarea{border-radius:14px;background:rgba(255,255,255,.5);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 3px rgba(20,60,40,.06)}
+body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.icon-tile{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:13px;font-size:19px;line-height:1;background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.25) 50%,color-mix(in srgb,var(--primary) 18%,transparent));backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 28%,transparent),0 0 14px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 0 #fff,inset 0 -6px 12px rgba(255,255,255,.25)}
+body[data-theme="dark"] .icon-tile{background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.07) 50%,color-mix(in srgb,var(--primary) 25%,transparent));border-color:rgba(255,255,255,.35);box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 16px color-mix(in srgb,var(--primary) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.nav button{border-radius:16px;transition:background .15s,transform .15s}
+.nav button:hover{background:rgba(255,255,255,.35)} .nav button:active{transform:scale(.98)}
+.nav button.active{background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 85%,#fff),var(--primary));box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
+.nav button.active .icon-tile{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.45));box-shadow:0 0 18px rgba(255,255,255,.55),inset 0 1px 0 #fff}
+.bottomnav{margin:10px;border-radius:26px;border:1px solid rgba(255,255,255,.65)}
+.bottomnav button .icon-tile{width:34px;height:34px;flex-basis:34px;font-size:17px;margin-bottom:2px}
+.bottomnav button.active .icon-tile{box-shadow:0 0 18px color-mix(in srgb,var(--primary) 55%,transparent),inset 0 1px 0 #fff}
+.stat .icon-tile{margin-bottom:8px}
+.badge{backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.6)}
+.modal-bg{background:rgba(10,25,18,.35);backdrop-filter:blur(8px)}
+/* calendar */
+.cal-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cal-head h3{flex:1;margin:0;font-size:19px}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:rgba(255,255,255,.45);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff}
+body[data-theme="dark"] .seg{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 16px;border-radius:99px;cursor:pointer;font-weight:700}
+.seg button.on{background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 85%,#fff),var(--primary));color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:4px 0}
+.cal-dow.fri{color:var(--danger)}
+.cal-cell{min-height:74px;border-radius:16px;padding:7px 8px;cursor:pointer;text-align:start;color:var(--text);font:inherit;background:linear-gradient(145deg,rgba(255,255,255,.5),rgba(255,255,255,.18));backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.85);transition:transform .12s,box-shadow .12s;overflow:hidden}
+body[data-theme="dark"] .cal-cell{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.2)}
+.cal-cell:hover{transform:translateY(-2px);box-shadow:0 10px 22px color-mix(in srgb,var(--primary) 25%,transparent),inset 0 1px 0 #fff}
+.cal-cell .d{font-weight:800;font-size:16px}
+.cal-cell.fri .d{color:var(--danger)}
+.cal-cell.today{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 55%,transparent),0 0 20px color-mix(in srgb,var(--primary) 45%,transparent),inset 0 1px 0 #fff}
+.cal-cell.today .d{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;border-radius:99px;background:var(--primary);color:#fff;padding:0 6px}
+.cal-ev{display:block;margin-top:4px;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 28%,transparent);border:1px solid rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.cal-cell{min-height:56px;padding:5px;border-radius:12px}.cal-cell .d{font-size:14px}.cal-ev{font-size:10px;padding:1px 5px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar"><div class="logo">My<span>Class</span></div><nav class="nav" id="nav"></nav></aside>
+<main class="main">
+<div class="topbar"><h1 id="title"></h1>
+<div class="search"><input id="globalSearch" placeholder="جستجو..."><div class="search-results" id="searchResults" hidden></div></div>
+<button class="btn secondary" id="langBtn">EN</button>
+<button class="btn secondary" id="themeBtn">🌙</button></div>
+<div id="view"><div class="empty">در حال بارگذاری...</div></div>
+</main></div>
+<nav class="bottomnav" id="bottomnav"></nav>
+<div id="modalRoot"></div><div id="toastRoot"></div>
+<script>
+let S=null, view='dashboard', profileId=null, classDetailId=null;
+const MONTHS=['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد'];
+const T={fa:{dashboard:'داشبورد',classes:'کلاس‌ها',students:'دانش‌آموزان',gradebook:'دفتر نمره',activities:'امتیازها',calendar:'تقویم و تکلیف',reports:'گزارش‌ها',settings:'تنظیمات',search:'جستجوی دانش‌آموز، کلاس، تلفن...',save:'ذخیره',cancel:'انصراف',del:'حذف',edit:'ویرایش',add:'افزودن',empty:'هنوز چیزی ثبت نشده است.'},
+en:{dashboard:'Dashboard',classes:'Classes',students:'Students',gradebook:'Gradebook',activities:'Points',calendar:'Calendar & Homework',reports:'Reports',settings:'Settings',search:'Search student, class, phone...',save:'Save',cancel:'Cancel',del:'Delete',edit:'Edit',add:'Add',empty:'Nothing recorded yet.'}};
+const lang=()=> (S&&S.settings.language)||'fa';
+const t=k=>T[lang()][k]||k;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=> n===null||n===undefined||isNaN(n)?'—':(Math.round(n*100)/100).toLocaleString(lang()==='fa'?'fa-IR':'en-US');
+async function api(method,path,body){const r=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'خطا');return d;}
+async function load(){S=await api('GET','/api/state');applySettings();render();}
+function applySettings(){document.body.dataset.theme=S.settings.theme;document.body.dataset.palette=S.settings.palette;document.documentElement.lang=lang();document.documentElement.dir=lang()==='fa'?'rtl':'ltr';document.getElementById('globalSearch').placeholder=t('search');document.getElementById('langBtn').textContent=lang()==='fa'?'EN':'فا';}
+function toast(msg){document.getElementById('toastRoot').innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(()=>document.getElementById('toastRoot').innerHTML='',2600);}
+const studentName=id=>{const s=S.students.find(x=>x.id===id);return s?s.firstName+' '+s.lastName:'—';};
+const className=id=>{const c=S.classes.find(x=>x.id===id);return c?c.name:'—';};
+const enrolledStudents=cid=>S.enrollments.filter(e=>e.classId===cid).map(e=>S.students.find(s=>s.id===e.studentId)).filter(Boolean);
+const recorded=gs=>gs.filter(g=>g.status!=='absent'&&typeof g.value==='number');
+const avgOf=gs=>{const r=recorded(gs);return r.length?r.reduce((a,g)=>a+g.value,0)/r.length:null;};
+function finalGrade(sid,cid){const gs=S.grades.filter(g=>g.studentId===sid&&g.classId===cid);const w=S.settings.weights;
+ const cont=avgOf(gs.filter(g=>g.kind==='monthly'));const t1=avgOf(gs.filter(g=>g.kind==='term1'||g.kind==='midterm'));const t2=avgOf(gs.filter(g=>g.kind==='term2'||g.kind==='final'));
+ const parts=[[cont,w.continuous],[t1,w.term1],[t2,w.term2]].filter(p=>p[0]!==null);
+ if(!parts.length)return null;const tw=parts.reduce((a,p)=>a+p[1],0);return parts.reduce((a,p)=>a+p[0]*p[1],0)/tw;}
+function points(sid,cid){const a=S.activities.filter(x=>x.studentId===sid&&(!cid||x.classId===cid));
+ const pos=a.filter(x=>x.kind==='positive').reduce((s,x)=>s+x.points,0);const neg=a.filter(x=>x.kind==='negative').reduce((s,x)=>s+x.points,0);
+ return {pos,neg,net:pos-neg};}
+function barChart(data){ // [{label,value}]
+ const vals=data.map(d=>d.value).filter(v=>v!==null);if(!vals.length)return '<div class="empty">'+t('empty')+'</div>';
+ const max=Math.max(...vals,S.settings.scale||20);
+ return '<div style="display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:10px">'+data.map(d=>'<div style="flex:1;text-align:center" title="'+esc(d.label)+': '+fmt(d.value)+'"><div style="background:var(--primary);border-radius:8px 8px 0 0;height:'+(d.value===null?2:Math.max(4,d.value/max*120))+'px"></div><small class="muted">'+esc(d.label)+'</small><br><small>'+fmt(d.value)+'</small></div>').join('')+'</div>';}
+function lineChart(data){const pts=data.map((d,i)=>[i,d.value]).filter(p=>p[1]!==null);if(pts.length<2)return barChart(data);
+ const max=S.settings.scale||20,W=560,H=170,step=W/Math.max(1,data.length-1);
+ const path=pts.map((p,i)=>(i?'L':'M')+(p[0]*step+10)+' '+(H-20-p[1]/max*(H-45))).join(' ');
+ return '<svg viewBox="0 0 '+(W+20)+' '+H+'" style="width:100%"><path d="'+path+'" fill="none" stroke="var(--primary)" stroke-width="3"/>'+pts.map(p=>'<circle cx="'+(p[0]*step+10)+'" cy="'+(H-20-p[1]/max*(H-45))+'" r="4" fill="var(--accent)"><title>'+esc(data[p[0]].label)+': '+fmt(p[1])+'</title></circle>').join('')+'</svg><div class="row muted">'+data.map(d=>'<span style="flex:1;text-align:center"><small>'+esc(d.label)+'</small></span>').join('')+'</div>';}
+function modal(title,fields,onSave,values){
+ values=values||{};
+ document.getElementById('modalRoot').innerHTML='<div class="modal-bg"><div class="modal"><h3>'+esc(title)+'</h3><form id="mform">'+
+ fields.map(f=>{const v=values[f.name]??f.value??'';
+  if(f.type==='select')return '<label>'+esc(f.label)+'</label><select name="'+f.name+'">'+f.options.map(o=>'<option value="'+esc(o.value)+'"'+(String(o.value)===String(v)?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select>';
+  if(f.type==='textarea')return '<label>'+esc(f.label)+'</label><textarea name="'+f.name+'" rows="3">'+esc(v)+'</textarea>';
+  if(f.type==='checkbox')return '<label><input type="checkbox" name="'+f.name+'" style="width:auto"'+(v?' checked':'')+'> '+esc(f.label)+'</label>';
+  return '<label>'+esc(f.label)+'</label><input name="'+f.name+'" type="'+(f.type||'text')+'" value="'+esc(v)+'" '+(f.required?'required':'')+(f.step?' step="'+f.step+'"':'')+'>';}).join('')+
+ '<div class="row" style="margin-top:18px"><button class="btn" type="submit">'+t('save')+'</button><button class="btn secondary" type="button" onclick="closeModal()">'+t('cancel')+'</button></div></form></div></div>';
+ document.getElementById('mform').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const out={};
+  fields.forEach(f=>{out[f.name]=f.type==='checkbox'?fd.get(f.name)==='on':(f.type==='number'?Number(fd.get(f.name)):fd.get(f.name));});
+  try{await onSave(out);closeModal();await load();toast('ذخیره شد ✓');}catch(err){alert(err.message);}};}
+function closeModal(){document.getElementById('modalRoot').innerHTML='';}
+async function confirmDelete(col,id){if(!confirm('مطمئنی؟ حذف می‌شود و قابل برگشت نیست.'))return;await api('DELETE','/api/'+col+'/'+id);await load();toast('حذف شد');}
+const NAV=[['dashboard','🏠'],['classes','🏫'],['students','🎓'],['gradebook','📒'],['activities','⭐'],['calendar','📅'],['reports','📊'],['settings','⚙️']];
+function renderNav(){const html=NAV.map(n=>'<button class="'+(view===n[0]?'active':'')+'" onclick="go(\''+n[0]+'\')"><span class="icon-tile">'+n[1]+'</span> '+t(n[0])+'</button>').join('');
+ document.getElementById('nav').innerHTML=html;
+ document.getElementById('bottomnav').innerHTML=NAV.slice(0,5).concat([['reports','📊'],['settings','⚙️']]).map(n=>'<button class="'+(view===n[0]?'active':'')+'" onclick="go(\''+n[0]+'\')"><span class="icon-tile">'+n[1]+'</span><br>'+t(n[0])+'</button>').join('');}
+function go(v){view=v;profileId=null;classDetailId=null;render();}
+function render(){renderNav();document.getElementById('title').textContent=profileId?studentName(profileId):classDetailId?className(classDetailId):t(view);
+ const el=document.getElementById('view');
+ if(profileId)return renderProfile(el);
+ if(classDetailId)return renderClassDetail(el);
+ ({dashboard:renderDashboard,classes:renderClasses,students:renderStudents,gradebook:renderGradebook,activities:renderActivities,calendar:renderCalendar,reports:renderReports,settings:renderSettings}[view])(el);}
+function renderDashboard(el){
+ const active=S.classes.filter(c=>c.status!=='archived');
+ const allAvg=avgOf(S.grades);
+ const pos=S.activities.filter(a=>a.kind==='positive').length, neg=S.activities.filter(a=>a.kind==='negative').length;
+ const monthly=MONTHS.map(m=>({label:m,value:avgOf(S.grades.filter(g=>g.kind==='monthly'&&g.month===m))}));
+ const classComp=active.map(c=>({label:c.name,value:avgOf(S.grades.filter(g=>g.classId===c.id))}));
+ const scale=S.settings.scale||20, bands=[0,1,2,3].map(i=>({label:fmt(i*scale/4)+'-'+fmt((i+1)*scale/4),value:recorded(S.grades).filter(g=>g.value>=i*scale/4&&g.value<(i+1)*scale/4||(i===3&&g.value===scale)).length}));
+ const needs=S.students.map(s=>({s,a:avgOf(S.grades.filter(g=>g.studentId===s.id))})).filter(x=>x.a!==null&&x.a<scale/2);
+ const improving=S.students.map(s=>{const ms=MONTHS.map(m=>avgOf(S.grades.filter(g=>g.studentId===s.id&&g.kind==='monthly'&&g.month===m))).filter(v=>v!==null);
+   return {s,d:ms.length>1?ms[ms.length-1]-ms[0]:null};}).filter(x=>x.d!==null).sort((a,b)=>b.d-a.d);
+ const upcoming=S.events.filter(e=>e.date>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+ el.innerHTML='<div class="row no-print"><button class="btn" onclick="classForm()">+ کلاس جدید</button><button class="btn accent" onclick="studentForm()">+ دانش‌آموز</button><button class="btn secondary" onclick="go(\'gradebook\')">ثبت نمره</button></div>'+
+ '<div class="grid" style="margin-top:14px">'+
+ [['🏫','کلاس فعال',active.length],['🎓','دانش‌آموز',S.students.length],['📈','میانگین کلی',fmt(allAvg)],['⭐','فعالیت مثبت',pos],['⚠️','فعالیت منفی',neg],['🔍','نیازمند بررسی',needs.length],['🌱','در حال پیشرفت',improving.filter(x=>x.d>0).length]].map(x=>'<div class="card stat"><span class="icon-tile">'+x[0]+'</span><b>'+x[2]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'+
+ '<div class="grid2"><div class="card"><h3>روند میانگین ماهانه</h3>'+lineChart(monthly)+'</div>'+
+ '<div class="card"><h3>مقایسه کلاس‌ها</h3>'+barChart(classComp)+'</div>'+
+ '<div class="card"><h3>توزیع نمره‌ها</h3>'+barChart(bands)+'</div>'+
+ '<div class="card"><h3>یادآوری‌های پیش رو</h3>'+(upcoming.length?upcoming.map(e=>'<p><span class="icon-tile" style="width:30px;height:30px;flex-basis:30px;font-size:15px">📅</span> '+esc(e.title)+' <span class="muted">'+esc(faDate(e.date))+' · '+esc(className(e.classId))+'</span></p>').join(''):'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><h3>بیشترین پیشرفت</h3>'+(improving.slice(0,5).map(x=>'<p>'+esc(x.s.firstName+' '+x.s.lastName)+' <span class="badge '+(x.d>=0?'pos':'neg')+'">'+fmt(x.d)+'</span></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><h3>فعالیت‌های اخیر</h3>'+(S.activities.slice(-6).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+'</p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>';
+}
+function classForm(c){modal(c?'ویرایش کلاس':'کلاس جدید',[
+ {name:'name',label:'نام کلاس',required:1},{name:'subject',label:'درس'},{name:'gradeLevel',label:'پایه'},
+ {name:'academicYear',label:'سال تحصیلی',value:S.settings.academicYear},{name:'description',label:'توضیحات',type:'textarea'}],
+ async v=>{v.status=c?c.status:'active';c?await api('PUT','/api/classes/'+c.id,v):await api('POST','/api/classes',v);},c);}
+function renderClasses(el){
+ el.innerHTML='<div class="row"><button class="btn" onclick="classForm()">+ کلاس جدید</button><input id="cq" placeholder="جستجوی کلاس..." oninput="renderClasses(document.getElementById(\'view\'))" value="'+esc(window._cq||'')+'"></div><div style="height:12px"></div>'+
+ (S.classes.length?'<div class="grid2">'+S.classes.filter(c=>!window._cq||c.name.includes(window._cq)).map(c=>'<div class="card"><h3>'+esc(c.name)+' '+(c.status==='archived'?'<span class="badge">بایگانی</span>':'')+'</h3><p class="muted">'+esc(c.subject||'')+' · '+esc(c.gradeLevel||'')+' · '+esc(c.academicYear||'')+'</p><p>دانش‌آموز: '+enrolledStudents(c.id).length+' · میانگین: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id)))+'</p><div class="row"><button class="btn small" onclick="openClass(\''+c.id+'\')">باز کردن</button><button class="btn small secondary" onclick=\'classForm('+JSON.stringify(c).replace(/'/g,"\\'")+')\'>'+t('edit')+'</button><button class="btn small secondary" onclick="toggleArchive(\''+c.id+'\')">'+(c.status==='archived'?'فعال‌سازی':'بایگانی')+'</button><button class="btn small danger" onclick="confirmDelete(\'classes\',\''+c.id+'\')">'+t('del')+'</button></div></div>').join('')+'</div>':'<div class="card empty">هنوز کلاسی نداری. اولین کلاس را بساز 💚</div>');
+ const q=document.getElementById('cq');q.oninput=()=>{window._cq=q.value;renderClasses(el);const n=document.getElementById('cq');n.focus();n.setSelectionRange(n.value.length,n.value.length);};}
+async function toggleArchive(id){const c=S.classes.find(x=>x.id===id);await api('PUT','/api/classes/'+id,{status:c.status==='archived'?'active':'archived'});await load();}
+function openClass(id){classDetailId=id;render();}
+function renderClassDetail(el){const c=S.classes.find(x=>x.id===classDetailId);if(!c)return go('classes');
+ const studs=enrolledStudents(c.id);
+ const monthly=MONTHS.map(m=>({label:m,value:avgOf(S.grades.filter(g=>g.classId===c.id&&g.kind==='monthly'&&g.month===m))}));
+ el.innerHTML='<button class="btn secondary small" onclick="go(\'classes\')">← برگشت</button><div class="card" style="margin-top:12px"><h3>'+esc(c.name)+'</h3><p class="muted">'+esc(c.subject||'')+' · '+esc(c.gradeLevel||'')+'</p><p>دانش‌آموز: '+studs.length+' · میانگین کلاس: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id)))+' · ترم ۱: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id&&(g.kind==='term1'||g.kind==='midterm'))))+' · ترم ۲: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id&&(g.kind==='term2'||g.kind==='final'))))+'</p>'+lineChart(monthly)+'</div>'+
+ '<div class="card"><div class="row"><h3 style="flex:1">دانش‌آموزان</h3><button class="btn small" onclick="enrollForm(\''+c.id+'\')">+ افزودن دانش‌آموز</button></div>'+
+ (studs.length?'<table><tr><th>نام</th><th>میانگین</th><th>نهایی</th><th>امتیاز خالص</th><th></th></tr>'+studs.map(s=>'<tr><td><a href="#" onclick="openProfile(\''+s.id+'\');return false">'+esc(s.firstName+' '+s.lastName)+'</a></td><td>'+fmt(avgOf(S.grades.filter(g=>g.studentId===s.id&&g.classId===c.id)))+'</td><td>'+fmt(finalGrade(s.id,c.id))+'</td><td>'+fmt(points(s.id,c.id).net)+'</td><td><button class="btn small danger" onclick="unenroll(\''+s.id+'\',\''+c.id+'\')">حذف از کلاس</button></td></tr>').join('')+'</table>':'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><h3>فعالیت‌ها</h3>'+(S.activities.filter(a=>a.classId===c.id).slice(-10).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+' <span class="muted">'+esc(a.date||'')+'</span></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>';}
+async function unenroll(sid,cid){if(!confirm('از این کلاس حذف شود؟'))return;const e=S.enrollments.find(x=>x.studentId===sid&&x.classId===cid);if(e)await api('DELETE','/api/enrollments/'+e.id);await load();}
+function enrollForm(cid){const avail=S.students.filter(s=>!S.enrollments.some(e=>e.studentId===s.id&&e.classId===cid));
+ modal('افزودن دانش‌آموز به کلاس',[{name:'studentId',label:'دانش‌آموز موجود',type:'select',options:avail.map(s=>({value:s.id,label:s.firstName+' '+s.lastName}))},
+ {name:'firstName',label:'یا نام دانش‌آموز جدید'},{name:'lastName',label:'نام خانوادگی جدید'}],
+ async v=>{let sid=v.studentId;if(v.firstName){const s=await api('POST','/api/students',{firstName:v.firstName,lastName:v.lastName||'',active:true});sid=s.id;}
+  if(!sid)throw new Error('دانش‌آموزی انتخاب نشده');await api('POST','/api/enrollments',{studentId:sid,classId:cid});});}
+function studentForm(s){modal(s?'ویرایش دانش‌آموز':'دانش‌آموز جدید',[
+ {name:'firstName',label:'نام',required:1},{name:'lastName',label:'نام خانوادگی',required:1},{name:'phone',label:'تلفن'},
+ {name:'code',label:'کد دانش‌آموزی'},{name:'birthDate',label:'تاریخ تولد'},{name:'notes',label:'یادداشت اولیه',type:'textarea'},
+ {name:'active',label:'فعال',type:'checkbox',value:true}],
+ async v=>{s?await api('PUT','/api/students/'+s.id,v):await api('POST','/api/students',v);},s);}
+function renderStudents(el){
+ el.innerHTML='<div class="row"><button class="btn" onclick="studentForm()">+ دانش‌آموز جدید</button>'+
+ '<select id="sfClass"><option value="">همه کلاس‌ها</option>'+S.classes.map(c=>'<option value="'+c.id+'"'+(window._sfc===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<select id="sfSort"><option value="name">مرتب‌سازی: نام</option><option value="avg"'+(window._sfs==='avg'?' selected':'')+'>میانگین</option></select></div><div style="height:12px"></div>';
+ let list=S.students.filter(s=>!window._sfc||S.enrollments.some(e=>e.studentId===s.id&&e.classId===window._sfc));
+ if(window._sfs==='avg')list=list.sort((a,b)=>(avgOf(S.grades.filter(g=>g.studentId===b.id))||0)-(avgOf(S.grades.filter(g=>g.studentId===a.id))||0));
+ else list=list.sort((a,b)=>(a.firstName+a.lastName).localeCompare(b.firstName+b.lastName,'fa'));
+ el.innerHTML+='<div class="card">'+(list.length?'<table><tr><th>نام</th><th>تلفن</th><th>کلاس‌ها</th><th>میانگین</th><th>امتیاز</th><th></th></tr>'+list.map(s=>'<tr><td><a href="#" onclick="openProfile(\''+s.id+'\');return false">'+esc(s.firstName+' '+s.lastName)+'</a>'+(s.active===false?' <span class="badge">غیرفعال</span>':'')+'</td><td>'+esc(s.phone||'—')+'</td><td>'+S.enrollments.filter(e=>e.studentId===s.id).map(e=>esc(className(e.classId))).join('، ')+'</td><td>'+fmt(avgOf(S.grades.filter(g=>g.studentId===s.id)))+'</td><td>'+fmt(points(s.id).net)+'</td><td><button class="btn small secondary" onclick=\'studentForm('+JSON.stringify(s).replace(/'/g,"\\'")+')\'>'+t('edit')+'</button> <button class="btn small danger" onclick="confirmDelete(\'students\',\''+s.id+'\')">'+t('del')+'</button></td></tr>').join('')+'</table>':'<div class="empty">هنوز دانش‌آموزی ثبت نشده.</div>')+'</div>';
+ document.getElementById('sfClass').onchange=e=>{window._sfc=e.target.value;renderStudents(el);};
+ document.getElementById('sfSort').onchange=e=>{window._sfs=e.target.value;renderStudents(el);};}
+function openProfile(id){profileId=id;classDetailId=null;render();}
+function renderProfile(el){const s=S.students.find(x=>x.id===profileId);if(!s)return go('students');
+ const gs=S.grades.filter(g=>g.studentId===s.id), rec=recorded(gs), p=points(s.id);
+ const monthly=MONTHS.map(m=>({label:m,value:avgOf(gs.filter(g=>g.kind==='monthly'&&g.month===m))}));
+ el.innerHTML='<button class="btn secondary small" onclick="go(\'students\')">← برگشت</button>'+
+ '<div class="card" style="margin-top:12px"><h3>'+esc(s.firstName+' '+s.lastName)+'</h3><p class="muted">تلفن: '+esc(s.phone||'—')+' · کد: '+esc(s.code||'—')+' · تولد: '+esc(s.birthDate||'—')+'</p><p>'+esc(s.notes||'')+'</p>'+
+ '<div class="grid">'+[['میانگین',fmt(avgOf(gs))],['بالاترین',fmt(rec.length?Math.max(...rec.map(g=>g.value)):null)],['پایین‌ترین',fmt(rec.length?Math.min(...rec.map(g=>g.value)):null)],['امتیاز مثبت',fmt(p.pos)],['امتیاز منفی',fmt(p.neg)],['خالص',fmt(p.net)]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>'+lineChart(monthly)+'</div>'+
+ '<div class="grid2"><div class="card"><h3>کلاس‌ها و نمره نهایی</h3>'+S.enrollments.filter(e=>e.studentId===s.id).map(e=>'<p>'+esc(className(e.classId))+' · میانگین '+fmt(avgOf(gs.filter(g=>g.classId===e.classId)))+' · نهایی '+fmt(finalGrade(s.id,e.classId))+'</p>').join('')+'</div>'+
+ '<div class="card"><h3>نمره‌ها</h3>'+(gs.length?'<table><tr><th>کلاس</th><th>نوع</th><th>نمره</th><th></th></tr>'+gs.slice().reverse().map(g=>'<tr><td>'+esc(className(g.classId))+'</td><td>'+esc(g.kind==='monthly'?g.month:g.kind)+'</td><td>'+(g.status==='absent'?'غایب':fmt(g.value))+'</td><td><button class="btn small danger" onclick="confirmDelete(\'grades\',\''+g.id+'\')">حذف</button></td></tr>').join('')+'</table>':'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><h3>فعالیت‌ها</h3>'+(S.activities.filter(a=>a.studentId===s.id).slice().reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(a.typeName||'')+' <span class="muted">'+esc(a.date||'')+' '+esc(a.note||'')+'</span> <button class="btn small danger" onclick="confirmDelete(\'activities\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><div class="row"><h3 style="flex:1">یادداشت‌های خصوصی</h3><button class="btn small" onclick="noteForm(\''+s.id+'\')">+ یادداشت</button></div>'+
+ (S.notes.filter(n=>n.studentId===s.id).slice().reverse().map(n=>'<p>'+esc(n.text)+' <span class="muted">'+esc(n.date||'')+'</span> <button class="btn small danger" onclick="confirmDelete(\'notes\',\''+n.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>';}
+function noteForm(sid){modal('یادداشت جدید',[{name:'text',label:'متن',type:'textarea',required:1},{name:'date',label:'تاریخ',type:'date',value:new Date().toISOString().slice(0,10)}],
+ async v=>{await api('POST','/api/notes',Object.assign(v,{studentId:sid}));});}
+function renderGradebook(el){
+ const cid=window._gbClass||(S.classes[0]&&S.classes[0].id)||'';window._gbClass=cid;
+ const kind=window._gbKind||'monthly', month=window._gbMonth||MONTHS[0];
+ el.innerHTML='<div class="card"><div class="row"><select id="gbClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(c.id===cid?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<select id="gbKind">'+[['monthly','ماهانه'],['term1','ترم ۱'],['term2','ترم ۲'],['midterm','میان‌ترم'],['final','پایان‌ترم']].map(k=>'<option value="'+k[0]+'"'+(k[0]===kind?' selected':'')+'>'+k[1]+'</option>').join('')+'</select>'+
+ (kind==='monthly'?'<select id="gbMonth">'+MONTHS.concat(['دوره سفارشی']).map(m=>'<option'+(m===month?' selected':'')+'>'+m+'</option>').join('')+'</select>':'')+
+ '<span class="muted">مقیاس: '+fmt(S.settings.scale)+'</span></div></div>';
+ if(!cid){el.innerHTML+='<div class="card empty">اول یک کلاس بساز.</div>';return;}
+ const studs=enrolledStudents(cid);
+ el.innerHTML+='<div class="card">'+(studs.length?'<table><tr><th>دانش‌آموز</th><th>نمره‌های ثبت‌شده</th><th>مجموع</th><th>میانگین</th><th>نمره جدید</th><th>یادداشت</th><th></th></tr>'+
+ studs.map(s=>{const gs=S.grades.filter(g=>g.studentId===s.id&&g.classId===cid&&g.kind===kind&&(kind!=='monthly'||g.month===month));
+  return '<tr><td>'+esc(s.firstName+' '+s.lastName)+'</td><td>'+gs.map(g=>g.status==='absent'?'<span class="badge neg">غایب</span>':'<span class="badge">'+fmt(g.value)+'</span>').join(' ')+'</td><td>'+fmt(recorded(gs).reduce((a,g)=>a+g.value,0))+'</td><td>'+fmt(avgOf(gs))+'</td>'+
+  '<td><input style="width:80px" type="number" step="0.25" min="0" max="'+S.settings.scale+'" id="gv-'+s.id+'" placeholder="نمره"></td>'+
+  '<td><input id="gn-'+s.id+'" placeholder="یادداشت"></td>'+
+  '<td><button class="btn small" onclick="addGrade(\''+s.id+'\')">ثبت</button> <button class="btn small secondary" onclick="addAbsent(\''+s.id+'\')">غایب</button></td></tr>';}).join('')+'</table>'+
+ '<div class="row" style="margin-top:12px"><button class="btn accent" onclick="bulkGrades()">ثبت همه نمره‌های واردشده</button></div>':'<div class="empty">در این کلاس دانش‌آموزی نیست.</div>')+'</div>';
+ document.getElementById('gbClass').onchange=e=>{window._gbClass=e.target.value;renderGradebook(el);};
+ document.getElementById('gbKind').onchange=e=>{window._gbKind=e.target.value;renderGradebook(el);};
+ const gm=document.getElementById('gbMonth');if(gm)gm.onchange=e=>{window._gbMonth=e.target.value;renderGradebook(el);};}
+async function addGrade(sid){const v=document.getElementById('gv-'+sid).value;if(v==='')return alert('نمره را وارد کن');
+ const num=Number(v);if(num<0||num>S.settings.scale)return alert('نمره باید بین ۰ تا '+S.settings.scale+' باشد');
+ await api('POST','/api/grades',{studentId:sid,classId:window._gbClass,kind:window._gbKind||'monthly',month:window._gbMonth||MONTHS[0],value:num,note:document.getElementById('gn-'+sid).value,date:new Date().toISOString().slice(0,10),status:'recorded'});await load();toast('نمره ثبت شد ✓');}
+async function addAbsent(sid){await api('POST','/api/grades',{studentId:sid,classId:window._gbClass,kind:window._gbKind||'monthly',month:window._gbMonth||MONTHS[0],value:null,note:'',date:new Date().toISOString().slice(0,10),status:'absent'});await load();}
+async function bulkGrades(){const studs=enrolledStudents(window._gbClass);let n=0;
+ for(const s of studs){const inp=document.getElementById('gv-'+s.id);if(inp&&inp.value!==''){const num=Number(inp.value);
+  if(num<0||num>S.settings.scale)return alert('نمره '+s.firstName+' خارج از مقیاس است');
+  await api('POST','/api/grades',{studentId:s.id,classId:window._gbClass,kind:window._gbKind||'monthly',month:window._gbMonth||MONTHS[0],value:num,note:document.getElementById('gn-'+s.id).value,date:new Date().toISOString().slice(0,10),status:'recorded'});n++;}}
+ await load();toast(n+' نمره ثبت شد ✓');}
+function renderActivities(el){
+ el.innerHTML='<div class="row"><button class="btn" onclick="activityForm()">+ ثبت امتیاز</button><button class="btn secondary" onclick="activityTypeForm()">+ نوع فعالیت جدید</button></div><div style="height:12px"></div>'+
+ '<div class="grid2"><div class="card"><h3>انواع فعالیت</h3>'+S.activityTypes.map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(a.name)+' <button class="btn small danger" onclick="confirmDelete(\'activityTypes\',\''+a.id+'\')">حذف</button></p>').join('')+'</div>'+
+ '<div class="card"><h3>ثبت‌های اخیر</h3>'+(S.activities.slice(-20).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+' <span class="muted">'+esc(className(a.classId))+' '+esc(a.date||'')+'</span> <button class="btn small danger" onclick="confirmDelete(\'activities\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>';}
+function activityTypeForm(){modal('نوع فعالیت جدید',[{name:'name',label:'نام',required:1},
+ {name:'kind',label:'نوع',type:'select',options:[{value:'positive',label:'مثبت'},{value:'negative',label:'منفی'}]},
+ {name:'points',label:'امتیاز',type:'number',value:1},{name:'description',label:'توضیحات',type:'textarea'}],
+ async v=>{await api('POST','/api/activityTypes',v);});}
+function activityForm(){modal('ثبت امتیاز',[
+ {name:'classId',label:'کلاس',type:'select',options:S.classes.map(c=>({value:c.id,label:c.name}))},
+ {name:'studentId',label:'دانش‌آموز',type:'select',options:S.students.map(s=>({value:s.id,label:s.firstName+' '+s.lastName}))},
+ {name:'typeId',label:'فعالیت',type:'select',options:S.activityTypes.map(a=>({value:a.id,label:(a.kind==='positive'?'+':'−')+a.points+' '+a.name}))},
+ {name:'note',label:'یادداشت'},{name:'date',label:'تاریخ',type:'date',value:new Date().toISOString().slice(0,10)}],
+ async v=>{const tp=S.activityTypes.find(a=>a.id===v.typeId);if(!tp)throw new Error('نوع فعالیت انتخاب نشده');
+  await api('POST','/api/activities',{classId:v.classId,studentId:v.studentId,typeId:v.typeId,typeName:tp.name,kind:tp.kind,points:tp.points,note:v.note,date:v.date});});}
+
+const J_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const H_MONTHS=['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseISO=iso=>{const[a,b,c]=iso.split('-').map(Number);return new Date(a,b-1,c);};
+function calParts(date,cal){const p=new Intl.DateTimeFormat('en-u-ca-'+cal,{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date);
+ const o={};p.forEach(x=>o[x.type]=Number(x.value));return o;}
+function faDate(iso,cal){try{return new Intl.DateTimeFormat('fa-IR-u-ca-'+(cal||'persian'),{day:'numeric',month:'long',year:'numeric'}).format(parseISO(iso));}catch(e){return iso;}}
+function calMove(dir){const cal=window._calMode==='hijri'?'islamic':'persian';let d=parseISO(window._calCursor||isoOf(new Date()));
+ while(calParts(d,cal).day>1)d.setDate(d.getDate()-1);
+ if(dir<0)d.setDate(d.getDate()-1);else{const m=calParts(d,cal).month;while(calParts(d,cal).month===m)d.setDate(d.getDate()+1);}
+ window._calCursor=isoOf(d);renderCalendar(document.getElementById('view'));}
+function calSetMode(m){window._calMode=m;renderCalendar(document.getElementById('view'));}
+function calToday(){window._calCursor=isoOf(new Date());renderCalendar(document.getElementById('view'));}
+function monthCalendarHTML(){
+ const hijri=window._calMode==='hijri',cal=hijri?'islamic':'persian';
+ let first=parseISO(window._calCursor||isoOf(new Date()));
+ while(calParts(first,cal).day>1)first.setDate(first.getDate()-1);
+ const fp=calParts(first,cal),monthName=(hijri?H_MONTHS:J_MONTHS)[fp.month-1];
+ const days=[];const cur=new Date(first);
+ while(calParts(cur,cal).month===fp.month){days.push(new Date(cur));cur.setDate(cur.getDate()+1);}
+ const offset=(first.getDay()+1)%7; // Saturday first
+ const todayIso=isoOf(new Date());
+ const evByDay={};S.events.forEach(e=>{(evByDay[e.date]=evByDay[e.date]||[]).push(e);});
+ const dow=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+ let cells=dow.map((d,i)=>'<div class="cal-dow'+(i===6?' fri':'')+'">'+d+'</div>').join('');
+ for(let i=0;i<offset;i++)cells+='<div></div>';
+ cells+=days.map(d=>{const iso=isoOf(d),p=calParts(d,cal),evs=evByDay[iso]||[];
+  return '<button type="button" class="cal-cell'+(d.getDay()===5?' fri':'')+(iso===todayIso?' today':'')+'" onclick="eventForm(\''+iso+'\')" title="'+esc(faDate(iso))+' · '+esc(faDate(iso,'islamic'))+'"><span class="d">'+p.day.toLocaleString('fa-IR')+'</span>'+
+  evs.slice(0,2).map(e=>'<span class="cal-ev">'+esc(e.title)+'</span>').join('')+(evs.length>2?'<span class="cal-ev">+'+(evs.length-2).toLocaleString('fa-IR')+' رویداد دیگر</span>':'')+'</button>';}).join('');
+ return '<div class="card"><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString('fa-IR')+'</h3>'+
+ '<div class="seg"><button class="'+(!hijri?'on':'')+'" onclick="calSetMode(\'jalali\')">شمسی</button><button class="'+(hijri?'on':'')+'" onclick="calSetMode(\'hijri\')">قمری</button></div>'+
+ '<button class="btn small secondary" onclick="calMove(-1)">ماه قبل</button><button class="btn small secondary" onclick="calToday()">امروز</button><button class="btn small secondary" onclick="calMove(1)">ماه بعد</button></div>'+
+ '<div class="cal-grid">'+cells+'</div><p class="muted" style="margin:10px 2px 0">روی هر روز بزن تا برای همان روز رویداد ثبت کنی. امروز: '+esc(faDate(todayIso))+' · '+esc(faDate(todayIso,'islamic'))+'</p></div>';}
+function renderCalendar(el){
+ el.innerHTML=monthCalendarHTML()+'<div class="grid2"><div class="card"><div class="row"><h3 style="flex:1">رویدادها (امتحان، جلسه، مهلت)</h3><button class="btn small" onclick="eventForm()">+ رویداد</button></div>'+
+ (S.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>'<p><span class="icon-tile" style="width:30px;height:30px;flex-basis:30px;font-size:15px">📅</span> '+esc(e.title)+' <span class="muted">'+esc(faDate(e.date))+' ('+esc(faDate(e.date,'islamic'))+') · '+esc(className(e.classId))+'</span> <button class="btn small danger" onclick="confirmDelete(\'events\',\''+e.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><div class="row"><h3 style="flex:1">تکلیف‌ها</h3><button class="btn small" onclick="assignmentForm()">+ تکلیف</button></div>'+
+ (S.assignments.slice().reverse().map(a=>'<p>📝 '+esc(a.title)+' <span class="muted">'+esc(className(a.classId))+' · مهلت '+(a.dueDate?esc(faDate(a.dueDate)):'—')+'</span> <button class="btn small secondary" onclick="assignmentStatusForm(\''+a.id+'\')">وضعیت دانش‌آموزان</button> <button class="btn small danger" onclick="confirmDelete(\'assignments\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>'+
+ '<div class="card"><h3>حضور و غیاب</h3><div class="row"><select id="attClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(window._attClass===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<input type="date" id="attDate" value="'+(window._attDate||new Date().toISOString().slice(0,10))+'"></div><div id="attList" style="margin-top:10px"></div></div>';
+ const drawAtt=()=>{const cid=document.getElementById('attClass').value,date=document.getElementById('attDate').value;window._attClass=cid;window._attDate=date;
+  const studs=enrolledStudents(cid);
+  document.getElementById('attList').innerHTML=studs.length?'<table><tr><th>دانش‌آموز</th><th>حاضر</th><th>غایب</th><th>تأخیر</th></tr>'+studs.map(s=>{const cur=S.attendance.find(a=>a.studentId===s.id&&a.classId===cid&&a.date===date);
+   return '<tr><td>'+esc(s.firstName+' '+s.lastName)+'</td>'+['present','absent','late'].map(st=>'<td><input type="radio" name="att-'+s.id+'" value="'+st+'"'+(cur&&cur.status===st?' checked':'')+'></td>').join('')+'</tr>';}).join('')+'</table><button class="btn" style="margin-top:10px" onclick="saveAttendance()">ثبت حضور و غیاب</button>':'<div class="empty">دانش‌آموزی در این کلاس نیست.</div>';};
+ document.getElementById('attClass').onchange=drawAtt;document.getElementById('attDate').onchange=drawAtt;drawAtt();}
+async function saveAttendance(){const cid=window._attClass,date=window._attDate;
+ for(const s of enrolledStudents(cid)){const r=document.querySelector('input[name="att-'+s.id+'"]:checked');if(!r)continue;
+  const cur=S.attendance.find(a=>a.studentId===s.id&&a.classId===cid&&a.date===date);
+  if(cur)await api('PUT','/api/attendance/'+cur.id,{status:r.value});
+  else await api('POST','/api/attendance',{studentId:s.id,classId:cid,date,status:r.value});}
+ await load();toast('حضور و غیاب ثبت شد ✓');}
+function eventForm(iso){const d=iso||isoOf(new Date());
+ modal('رویداد جدید · '+faDate(d)+' · '+faDate(d,'islamic'),[{name:'title',label:'عنوان',required:1},
+ {name:'classId',label:'کلاس',type:'select',options:S.classes.map(c=>({value:c.id,label:c.name}))},
+ {name:'date',label:'تاریخ (میلادی در تقویم انتخاب می‌شود؛ معادل شمسی و قمری بالا نوشته شده)',type:'date',value:d},{name:'note',label:'یادداشت',type:'textarea'}],
+ async v=>{await api('POST','/api/events',v);window._calCursor=v.date;});}
+function assignmentForm(){modal('تکلیف جدید',[{name:'title',label:'عنوان',required:1},
+ {name:'classId',label:'کلاس',type:'select',options:S.classes.map(c=>({value:c.id,label:c.name}))},
+ {name:'dueDate',label:'مهلت',type:'date'},{name:'note',label:'توضیحات',type:'textarea'}],
+ async v=>{await api('POST','/api/assignments',v);});}
+function assignmentStatusForm(aid){const a=S.assignments.find(x=>x.id===aid);const studs=enrolledStudents(a.classId);
+ document.getElementById('modalRoot').innerHTML='<div class="modal-bg"><div class="modal"><h3>'+esc(a.title)+'</h3>'+
+ studs.map(s=>{const cur=S.assignmentStatus.find(x=>x.assignmentId===aid&&x.studentId===s.id);
+  return '<label>'+esc(s.firstName+' '+s.lastName)+'</label><select id="as-'+s.id+'">'+[['done','انجام داده'],['notdone','انجام نداده'],['late','با تأخیر'],['','—']].map(o=>'<option value="'+o[0]+'"'+(cur&&cur.status===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';}).join('')+
+ '<div class="row" style="margin-top:16px"><button class="btn" onclick="saveAssignmentStatus(\''+aid+'\')">'+t('save')+'</button><button class="btn secondary" onclick="closeModal()">'+t('cancel')+'</button></div></div></div>';}
+async function saveAssignmentStatus(aid){const a=S.assignments.find(x=>x.id===aid);
+ for(const s of enrolledStudents(a.classId)){const v=document.getElementById('as-'+s.id).value;if(!v)continue;
+  const cur=S.assignmentStatus.find(x=>x.assignmentId===aid&&x.studentId===s.id);
+  if(cur)await api('PUT','/api/assignmentStatus/'+cur.id,{status:v});
+  else await api('POST','/api/assignmentStatus',{assignmentId:aid,studentId:s.id,status:v});}
+ closeModal();await load();toast('ذخیره شد ✓');}
+function reportRows(type,cid,sid){
+ let studs=cid?enrolledStudents(cid):S.students; if(sid)studs=studs.filter(s=>s.id===sid);
+ return studs.map(s=>{const gs=S.grades.filter(g=>g.studentId===s.id&&(!cid||g.classId===cid));
+  const p=points(s.id,cid||undefined);
+  return {name:s.firstName+' '+s.lastName,cls:cid?className(cid):S.enrollments.filter(e=>e.studentId===s.id).map(e=>className(e.classId)).join('، '),
+   monthly:avgOf(gs.filter(g=>g.kind==='monthly')),term1:avgOf(gs.filter(g=>g.kind==='term1'||g.kind==='midterm')),
+   term2:avgOf(gs.filter(g=>g.kind==='term2'||g.kind==='final')),average:avgOf(gs),
+   final:cid?finalGrade(s.id,cid):null,pos:p.pos,neg:p.neg,net:p.net};});}
+function renderReports(el){
+ const type=window._repType||'class',cid=window._repClass||'',sid=window._repStudent||'';
+ el.innerHTML='<div class="card no-print"><div class="row"><select id="repType">'+[['reportcard','کارنامه'],['monthly','گزارش ماهانه'],['term1','ترم ۱'],['term2','ترم ۲'],['yearly','سالانه'],['class','کلاسی'],['points','امتیازها']].map(o=>'<option value="'+o[0]+'"'+(o[0]===type?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+
+ '<select id="repClass"><option value="">همه کلاس‌ها</option>'+S.classes.map(c=>'<option value="'+c.id+'"'+(c.id===cid?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<select id="repStudent"><option value="">همه دانش‌آموزان</option>'+S.students.map(s=>'<option value="'+s.id+'"'+(s.id===sid?' selected':'')+'>'+esc(s.firstName+' '+s.lastName)+'</option>').join('')+'</select>'+
+ '<button class="btn" onclick="window.print()">چاپ / PDF</button><button class="btn accent" onclick="exportCSV()">خروجی اکسل (CSV)</button></div></div><div id="repOut"></div>';
+ const rows=reportRows(type,cid,sid);
+ document.getElementById('repOut').innerHTML='<div class="card"><h3>گزارش '+(cid?esc(className(cid)):'')+' <span class="muted">'+esc(S.settings.academicYear||'')+'</span></h3>'+
+ (rows.length?'<table><tr><th>دانش‌آموز</th><th>کلاس</th><th>ماهانه</th><th>ترم ۱</th><th>ترم ۲</th><th>میانگین</th><th>نهایی</th><th>مثبت</th><th>منفی</th><th>خالص</th></tr>'+
+ rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.cls)+'</td><td>'+fmt(r.monthly)+'</td><td>'+fmt(r.term1)+'</td><td>'+fmt(r.term2)+'</td><td>'+fmt(r.average)+'</td><td><b>'+fmt(r.final)+'</b></td><td>'+fmt(r.pos)+'</td><td>'+fmt(r.neg)+'</td><td>'+fmt(r.net)+'</td></tr>').join('')+'</table>':'<div class="empty">'+t('empty')+'</div>')+'</div>';
+ document.getElementById('repType').onchange=e=>{window._repType=e.target.value;renderReports(el);};
+ document.getElementById('repClass').onchange=e=>{window._repClass=e.target.value;renderReports(el);};
+ document.getElementById('repStudent').onchange=e=>{window._repStudent=e.target.value;renderReports(el);};}
+function exportCSV(){const rows=reportRows(window._repType,window._repClass,window._repStudent);
+ const head=['دانش‌آموز','کلاس','ماهانه','ترم۱','ترم۲','میانگین','نهایی','مثبت','منفی','خالص'];
+ const csv='﻿'+head.join(',')+'\n'+rows.map(r=>[r.name,r.cls,r.monthly,r.term1,r.term2,r.average,r.final,r.pos,r.neg,r.net].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='myclass-report.csv';a.click();}
+function renderSettings(el){const s=S.settings;
+ el.innerHTML='<div class="card"><h3>'+t('settings')+'</h3>'+
+ '<label>زبان / Language</label><br><select id="setLang"><option value="fa"'+(s.language==='fa'?' selected':'')+'>فارسی</option><option value="en"'+(s.language==='en'?' selected':'')+'>English</option></select><br><br>'+
+ '<label>حالت</label><br><select id="setTheme"><option value="light"'+(s.theme==='light'?' selected':'')+'>روشن</option><option value="dark"'+(s.theme==='dark'?' selected':'')+'>تاریک</option></select><br><br>'+
+ '<label>پالت رنگی</label><br><select id="setPalette">'+[['green','سفید/سبز/نارنجی'],['pink','صورتی/بنفش/آبی'],['gray','خاکستری/سفید/مشکی'],['navy','سرمه‌ای/طلایی/خاکستری'],['cream','کرمی/قهوه‌ای/شیری']].map(p=>'<option value="'+p[0]+'"'+(s.palette===p[0]?' selected':'')+'>'+p[1]+'</option>').join('')+'</select><br><br>'+
+ '<label>سال تحصیلی</label><br><input id="setYear" value="'+esc(s.academicYear||'')+'"><br><br>'+
+ '<label>مقیاس نمره</label><br><input id="setScale" type="number" value="'+s.scale+'"><br><br>'+
+ '<h4>وزن نمره نهایی (جمع باید ۱۰۰ باشد)</h4><div class="row"><label>مستمر <input id="wCont" type="number" style="width:80px" value="'+s.weights.continuous+'"></label>'+
+ '<label>ترم ۱ <input id="wT1" type="number" style="width:80px" value="'+s.weights.term1+'"></label>'+
+ '<label>ترم ۲ <input id="wT2" type="number" style="width:80px" value="'+s.weights.term2+'"></label></div><br>'+
+ '<button class="btn" onclick="saveSettings()">'+t('save')+'</button></div>'+
+ '<div class="card"><h3>پشتیبان‌گیری</h3><div class="row"><button class="btn secondary" onclick="downloadBackup()">دانلود پشتیبان</button>'+
+ '<label class="btn secondary" style="cursor:pointer">بازیابی پشتیبان<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div>'+
+ '<p class="muted">روی Render رایگان، دیسک موقتی است؛ هر چند وقت یک بار پشتیبان دانلود کن.</p></div>';}
+async function saveSettings(){const w={continuous:Number(document.getElementById('wCont').value),term1:Number(document.getElementById('wT1').value),term2:Number(document.getElementById('wT2').value)};
+ if(w.continuous+w.term1+w.term2!==100)return alert('جمع وزن‌ها باید ۱۰۰ باشد');
+ await api('PUT','/api/settings',{language:document.getElementById('setLang').value,theme:document.getElementById('setTheme').value,palette:document.getElementById('setPalette').value,academicYear:document.getElementById('setYear').value,scale:Number(document.getElementById('setScale').value),weights:w});
+ await load();toast('ذخیره شد ✓');}
+async function downloadBackup(){const d=await api('GET','/api/backup');const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='myclass-backup.json';a.click();}
+function restoreBackup(input){const f=input.files[0];if(!f)return;const r=new FileReader();
+ r.onload=async()=>{try{await api('POST','/api/restore',JSON.parse(r.result));await load();toast('بازیابی شد ✓');}catch(e){alert('فایل پشتیبان معتبر نیست');}};r.readAsText(f);}
+document.getElementById('langBtn').onclick=async()=>{await api('PUT','/api/settings',{language:lang()==='fa'?'en':'fa'});await load();};
+document.getElementById('themeBtn').onclick=async()=>{await api('PUT','/api/settings',{theme:S.settings.theme==='dark'?'light':'dark'});await load();};
+document.getElementById('globalSearch').addEventListener('input',e=>{const q=e.target.value.trim();const box=document.getElementById('searchResults');
+ if(!q){box.hidden=true;return;}
+ const studs=S.students.filter(s=>(s.firstName+' '+s.lastName).includes(q)||(s.phone||'').includes(q)||(s.code||'').includes(q));
+ const clss=S.classes.filter(c=>c.name.includes(q));
+ box.innerHTML=studs.map(s=>'<button onclick="openProfile(\''+s.id+'\');document.getElementById(\'searchResults\').hidden=true">🎓 '+esc(s.firstName+' '+s.lastName)+'</button>').join('')+
+  clss.map(c=>'<button onclick="openClass(\''+c.id+'\');document.getElementById(\'searchResults\').hidden=true">🏫 '+esc(c.name)+'</button>').join('')||'<button>چیزی پیدا نشد</button>';
+ box.hidden=false;});
+load().catch(e=>{document.getElementById('view').innerHTML='<div class="card empty">خطا در بارگذاری: '+esc(e.message)+'</div>';});
+</script>
+</body>
+</html>
