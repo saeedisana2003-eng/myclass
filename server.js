@@ -8,6 +8,14 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'classflow.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
+// Optional permanent storage in Supabase Postgres (server-side only).
+// Set SUPABASE_URL and SUPABASE_SECRET_KEY (new sb_secret_... key) in
+// Render > Environment. The legacy SUPABASE_SERVICE_ROLE_KEY is also accepted.
+// The server key is never sent to the browser.
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPABASE_SERVER_KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_SERVER_KEY);
+
 const COLLECTIONS = ['classes','students','enrollments','grades','activityTypes','activities','notes','events','assignments','assignmentStatus','attendance'];
 
 function defaultState() {
@@ -33,24 +41,118 @@ function defaultState() {
 }
 
 let state;
-function load() {
+function loadLocal() {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     if (fs.existsSync(DATA_FILE)) {
       state = Object.assign(defaultState(), JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')));
       return;
     }
-  } catch (e) { console.error('load error', e.message); }
+  } catch (e) { console.error('local load error', e.message); }
   state = defaultState();
-  save();
+  saveLocal();
 }
+function saveLocal() {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = DATA_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
+    fs.renameSync(tmp, DATA_FILE);
+  } catch (e) { console.error('local save error', e.message); }
+}
+
+function supabaseHeaders(extra) {
+  // New sb_secret_ keys are not JWTs: Supabase expects them only in the
+  // apikey header. Legacy service_role JWTs go in apikey + Authorization.
+  const headers = {
+    apikey: SUPABASE_SERVER_KEY,
+    'Content-Type': 'application/json'
+  };
+  if (!SUPABASE_SERVER_KEY.startsWith('sb_')) {
+    headers.Authorization = 'Bearer ' + SUPABASE_SERVER_KEY;
+  }
+  return Object.assign(headers, extra || {});
+}
+
+async function supabaseFetch(urlPath, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    return await fetch(SUPABASE_URL + urlPath, Object.assign({}, options, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let supabaseSaveTimer = null;
+let supabaseSaving = false;
+let supabaseDirty = false;
+
+async function pushToSupabase() {
+  if (!supabaseConfigured) return;
+  if (supabaseSaving) { supabaseDirty = true; return; }
+  supabaseSaving = true;
+  supabaseDirty = false;
+  try {
+    const res = await supabaseFetch('/rest/v1/myclass_state?on_conflict=id', {
+      method: 'POST',
+      headers: supabaseHeaders({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+      body: JSON.stringify({ id: 1, data: state, updated_at: new Date().toISOString() })
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      console.error('Supabase save failed:', res.status, text.slice(0, 300));
+      supabaseDirty = true;
+    }
+  } catch (e) {
+    console.error('Supabase save error:', e.message);
+    supabaseDirty = true;
+  } finally {
+    supabaseSaving = false;
+    if (supabaseDirty) scheduleSupabaseSave(3000);
+  }
+}
+
+function scheduleSupabaseSave(delay) {
+  if (!supabaseConfigured) return;
+  clearTimeout(supabaseSaveTimer);
+  supabaseSaveTimer = setTimeout(pushToSupabase, delay == null ? 500 : delay);
+}
+
 function save() {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmp = DATA_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
-  fs.renameSync(tmp, DATA_FILE);
+  saveLocal();
+  scheduleSupabaseSave();
 }
-load();
+
+async function load() {
+  loadLocal();
+  if (!supabaseConfigured) {
+    console.log('Storage: local JSON file only (Supabase env vars not set)');
+    return;
+  }
+  try {
+    const res = await supabaseFetch('/rest/v1/myclass_state?id=eq.1&select=data', {
+      method: 'GET',
+      headers: supabaseHeaders()
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => '');
+      console.error('Supabase load failed, using local cache:', res.status, text.slice(0, 300));
+      return;
+    }
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows.length && rows[0].data && Array.isArray(rows[0].data.classes)) {
+      state = Object.assign(defaultState(), rows[0].data);
+      saveLocal();
+      console.log('Storage: loaded state from Supabase');
+    } else {
+      console.log('Storage: Supabase table empty, uploading current local state');
+      await pushToSupabase();
+    }
+  } catch (e) {
+    console.error('Supabase load error, using local cache:', e.message);
+  }
+}
 
 function send(res, code, body, type) {
   const data = type ? body : JSON.stringify(body);
@@ -87,6 +189,7 @@ const server = http.createServer(async (req, res) => {
   const parts = url.pathname.split('/').filter(Boolean);
   try {
     if (parts[0] === 'api') {
+      if (url.pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, storage: supabaseConfigured ? 'supabase' : 'local' });
       if (url.pathname === '/api/state' && req.method === 'GET') return send(res, 200, state);
       if (url.pathname === '/api/stats' && req.method === 'GET') return send(res, 200, stats());
       if (url.pathname === '/api/backup' && req.method === 'GET') return send(res, 200, state);
@@ -170,4 +273,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log('MyClass listening on ' + PORT));
+load().then(() => {
+  server.listen(PORT, () => console.log('MyClass listening on ' + PORT));
+}).catch(e => {
+  console.error('startup load error', e.message);
+  if (!state) state = defaultState();
+  server.listen(PORT, () => console.log('MyClass listening on ' + PORT));
+});
