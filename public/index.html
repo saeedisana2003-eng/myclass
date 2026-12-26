@@ -113,6 +113,10 @@ body[data-theme="dark"] .cal-cell{background:linear-gradient(145deg,rgba(255,255
 .cal-cell.fri .d{color:var(--danger)}
 .cal-cell.today{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 32%,transparent),0 0 20px color-mix(in srgb,var(--primary) 26%,transparent),inset 0 1px 0 #fff}
 .cal-cell.today .d{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;border-radius:99px;background:var(--primary);color:#fff;padding:0 6px}
+.pick-list{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pick-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.65)}
+body[data-theme="dark"] .pick-item{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.pick-item input{width:auto}
 .cal-ev{display:block;margin-top:4px;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.cal-cell{min-height:56px;padding:5px;border-radius:12px}.cal-cell .d{font-size:14px}.cal-ev{font-size:10px;padding:1px 5px}}
 </style>
@@ -223,19 +227,70 @@ function renderClasses(el){
  const q=document.getElementById('cq');q.oninput=()=>{window._cq=q.value;renderClasses(el);const n=document.getElementById('cq');n.focus();n.setSelectionRange(n.value.length,n.value.length);};}
 async function toggleArchive(id){const c=S.classes.find(x=>x.id===id);await api('PUT','/api/classes/'+id,{status:c.status==='archived'?'active':'archived'});await load();}
 function openClass(id){classDetailId=id;render();}
+function attCounts(cid,date){const rows=S.attendance.filter(a=>a.classId===cid&&a.date===date);
+ return {present:rows.filter(a=>a.status==='present').length,absent:rows.filter(a=>a.status==='absent').length,late:rows.filter(a=>a.status==='late').length};}
+function attendanceSummaryHTML(cid){
+ const dates=[...new Set(S.attendance.filter(a=>a.classId===cid).map(a=>a.date))].sort().reverse();
+ if(!dates.length)return '<div class="empty">هنوز حضور و غیابی ثبت نشده است.</div>';
+ return '<table><tr><th>تاریخ</th><th>حاضر</th><th>غایب</th><th>تأخیر</th></tr>'+dates.map(d=>{const c=attCounts(cid,d);
+  return '<tr><td>'+esc(faDate(d))+' <span class="muted">('+esc(faDate(d,'gregory'))+')</span></td><td><span class="badge pos">'+fmt(c.present)+'</span></td><td><span class="badge neg">'+fmt(c.absent)+'</span></td><td><span class="badge">'+fmt(c.late)+'</span></td></tr>';}).join('')+'</table>';}
+function classAttendanceHTML(c,studs){
+ const date=window._classAttDate||isoOf(new Date());
+ return '<div class="card"><h3>✅ '+(lang()==='fa'?'حضور و غیاب':'Attendance')+'</h3>'+
+ '<div class="row"><input type="date" id="classAttDate" value="'+date+'" onchange="window._classAttDate=this.value;renderClassDetail(document.getElementById(\'view\'))">'+
+ '<span class="muted">'+esc(faDate(date))+' · '+esc(faDate(date,'gregory'))+'</span></div>'+
+ (studs.length?'<table style="margin-top:8px"><tr><th>دانش‌آموز</th><th>حاضر</th><th>غایب</th><th>تأخیر</th></tr>'+
+  studs.map(st=>{const cur=S.attendance.find(a=>a.studentId===st.id&&a.classId===c.id&&a.date===date);
+   return '<tr><td>'+esc(st.firstName+' '+st.lastName)+'</td>'+['present','absent','late'].map(x=>'<td><input type="radio" name="catt-'+st.id+'" value="'+x+'"'+(cur&&cur.status===x?' checked':'')+'></td>').join('')+'</tr>';}).join('')+
+  '</table><button class="btn" style="margin-top:10px" onclick="saveClassAttendance(\''+c.id+'\')">ثبت حضور و غیاب</button>'
+  :'<div class="empty">دانش‌آموزی در این کلاس نیست.</div>')+
+ '<h4 style="margin:18px 0 6px">خلاصه حضور و غیاب هر تاریخ</h4>'+attendanceSummaryHTML(c.id)+'</div>';}
+async function saveClassAttendance(cid){const date=window._classAttDate||isoOf(new Date());
+ for(const st of enrolledStudents(cid)){const r=document.querySelector('input[name="catt-'+st.id+'"]:checked');if(!r)continue;
+  const cur=S.attendance.find(a=>a.studentId===st.id&&a.classId===cid&&a.date===date);
+  if(cur)await api('PUT','/api/attendance/'+cur.id,{status:r.value});
+  else await api('POST','/api/attendance',{studentId:st.id,classId:cid,date,status:r.value});}
+ await load();toast('حضور و غیاب ثبت شد ✓');}
 function renderClassDetail(el){const c=S.classes.find(x=>x.id===classDetailId);if(!c)return go('classes');
  const studs=enrolledStudents(c.id);
  const monthly=MONTHS.map(m=>({label:m,value:avgOf(S.grades.filter(g=>g.classId===c.id&&g.kind==='monthly'&&g.month===m))}));
  el.innerHTML='<button class="btn secondary small" onclick="go(\'classes\')">← برگشت</button><div class="card" style="margin-top:12px"><h3>'+esc(c.name)+'</h3><p class="muted">'+esc(c.subject||'')+' · '+esc(c.gradeLevel||'')+'</p><p>دانش‌آموز: '+studs.length+' · میانگین کلاس: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id)))+' · ترم ۱: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id&&(g.kind==='term1'||g.kind==='midterm'))))+' · ترم ۲: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id&&(g.kind==='term2'||g.kind==='final'))))+'</p>'+lineChart(monthly)+'</div>'+
  '<div class="card"><div class="row"><h3 style="flex:1">دانش‌آموزان</h3><button class="btn small" onclick="enrollForm(\''+c.id+'\')">+ افزودن دانش‌آموز</button></div>'+
  (studs.length?'<table><tr><th>نام</th><th>میانگین</th><th>نهایی</th><th>امتیاز خالص</th><th></th></tr>'+studs.map(s=>'<tr><td><a href="#" onclick="openProfile(\''+s.id+'\');return false">'+esc(s.firstName+' '+s.lastName)+'</a></td><td>'+fmt(avgOf(S.grades.filter(g=>g.studentId===s.id&&g.classId===c.id)))+'</td><td>'+fmt(finalGrade(s.id,c.id))+'</td><td>'+pointCtl(s.id,c.id)+'</td><td><button class="btn small danger" onclick="unenroll(\''+s.id+'\',\''+c.id+'\')">حذف از کلاس</button></td></tr>').join('')+'</table>':'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ classAttendanceHTML(c,studs)+
  '<div class="card"><h3>سابقه امتیازها</h3>'+(S.activities.filter(a=>a.classId===c.id).slice(-10).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+' <span class="muted">'+esc(a.date||'')+'</span></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>';}
 async function unenroll(sid,cid){if(!confirm('از این کلاس حذف شود؟'))return;const e=S.enrollments.find(x=>x.studentId===sid&&x.classId===cid);if(e)await api('DELETE','/api/enrollments/'+e.id);await load();}
-function enrollForm(cid){const avail=S.students.filter(s=>!S.enrollments.some(e=>e.studentId===s.id&&e.classId===cid));
- modal('افزودن دانش‌آموز به کلاس',[{name:'studentId',label:'دانش‌آموز موجود',type:'select',options:avail.map(s=>({value:s.id,label:s.firstName+' '+s.lastName}))},
- {name:'firstName',label:'یا نام دانش‌آموز جدید'},{name:'lastName',label:'نام خانوادگی جدید'}],
- async v=>{let sid=v.studentId;if(v.firstName){const s=await api('POST','/api/students',{firstName:v.firstName,lastName:v.lastName||'',active:true});sid=s.id;}
-  if(!sid)throw new Error('دانش‌آموزی انتخاب نشده');await api('POST','/api/enrollments',{studentId:sid,classId:cid});});}
+function enrollForm(cid){
+ const avail=S.students.filter(s=>!S.enrollments.some(e=>e.studentId===s.id&&e.classId===cid))
+  .sort((a,b)=>(a.firstName+a.lastName).localeCompare(b.firstName+b.lastName,'fa'));
+ document.getElementById('modalRoot').innerHTML='<div class="modal-bg"><div class="modal"><h3>افزودن دانش‌آموز به '+esc(className(cid))+'</h3>'+
+ '<p class="muted">از لیست دانش‌آموزان ذخیره‌شده، هرکدام را که می‌خواهی تیک بزن و اضافه کن.</p>'+
+ '<input id="pickSearch" placeholder="جستجو در دانش‌آموزان ذخیره‌شده..." style="width:100%">'+
+ '<div class="pick-list" id="pickList"></div>'+
+ '<div class="row"><button class="btn" onclick="addPickedStudents(\''+cid+'\')">افزودن انتخاب‌شده‌ها</button>'+
+ '<button class="btn secondary" onclick="closeModal()">'+t('cancel')+'</button></div>'+
+ '<hr style="border:0;border-top:1px solid var(--border);margin:18px 0">'+
+ '<h4 style="margin:0 0 6px">دانش‌آموز جدید</h4>'+
+ '<label>نام</label><input id="newFirst" style="width:100%">'+
+ '<label>نام خانوادگی</label><input id="newLast" style="width:100%">'+
+ '<div class="row" style="margin-top:14px"><button class="btn accent" onclick="addNewStudentToClass(\''+cid+'\')">ساختن و افزودن به کلاس</button></div>'+
+ '</div></div>';
+ const draw=()=>{const q=document.getElementById('pickSearch').value.trim();
+  const list=avail.filter(st=>!q||(st.firstName+' '+st.lastName).includes(q)||(st.phone||'').includes(q)||(st.code||'').includes(q));
+  document.getElementById('pickList').innerHTML=list.length?list.map(st=>'<label class="pick-item"><input type="checkbox" class="pick-check" value="'+st.id+'"><span style="flex:1"><b>'+esc(st.firstName+' '+st.lastName)+'</b>'+(st.phone?' <span class="muted">'+esc(st.phone)+'</span>':'')+(st.code?' <span class="muted">کد '+esc(st.code)+'</span>':'')+'<br><small class="muted">'+(S.enrollments.filter(e=>e.studentId===st.id).map(e=>esc(className(e.classId))).join('، ')||'در هیچ کلاسی نیست')+'</small></span></label>').join('')
+   :'<div class="empty">'+(avail.length?'چیزی پیدا نشد.':'همه دانش‌آموزان ذخیره‌شده در این کلاس هستند؛ دانش‌آموز جدید بساز.')+'</div>';};
+ document.getElementById('pickSearch').oninput=draw;draw();}
+async function addPickedStudents(cid){
+ const ids=[...document.querySelectorAll('.pick-check:checked')].map(x=>x.value);
+ if(!ids.length)return alert('اول حداقل یک دانش‌آموز را تیک بزن');
+ for(const sid of ids)await api('POST','/api/enrollments',{studentId:sid,classId:cid});
+ closeModal();await load();toast(ids.length.toLocaleString('fa-IR')+' دانش‌آموز به کلاس اضافه شد ✓');}
+async function addNewStudentToClass(cid){
+ const firstName=document.getElementById('newFirst').value.trim(),lastName=document.getElementById('newLast').value.trim();
+ if(!firstName)return alert('نام دانش‌آموز جدید را وارد کن');
+ const st=await api('POST','/api/students',{firstName,lastName,active:true});
+ await api('POST','/api/enrollments',{studentId:st.id,classId:cid});
+ closeModal();await load();toast('دانش‌آموز جدید ساخته و به کلاس اضافه شد ✓');}
 function studentForm(s){modal(s?'ویرایش دانش‌آموز':'دانش‌آموز جدید',[
  {name:'firstName',label:'نام',required:1},{name:'lastName',label:'نام خانوادگی',required:1},{name:'phone',label:'تلفن'},
  {name:'code',label:'کد دانش‌آموزی'},{name:'birthDate',label:'تاریخ تولد'},{name:'notes',label:'یادداشت اولیه',type:'textarea'},
@@ -294,23 +349,23 @@ async function bulkGrades(){const studs=enrolledStudents(window._gbClass);let n=
   await api('POST','/api/grades',{studentId:s.id,classId:window._gbClass,kind:window._gbKind||'monthly',month:window._gbMonth||MONTHS[0],value:num,note:document.getElementById('gn-'+s.id).value,date:new Date().toISOString().slice(0,10),status:'recorded'});n++;}}
  await load();toast(n+' نمره ثبت شد ✓');}
 const J_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
-const H_MONTHS=['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
+const G_MONTHS=['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'];
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseISO=iso=>{const[a,b,c]=iso.split('-').map(Number);return new Date(a,b-1,c);};
 function calParts(date,cal){const p=new Intl.DateTimeFormat('en-u-ca-'+cal,{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date);
  const o={};p.forEach(x=>o[x.type]=Number(x.value));return o;}
 function faDate(iso,cal){try{return new Intl.DateTimeFormat('fa-IR-u-ca-'+(cal||'persian'),{day:'numeric',month:'long',year:'numeric'}).format(parseISO(iso));}catch(e){return iso;}}
-function calMove(dir){const cal=window._calMode==='hijri'?'islamic':'persian';let d=parseISO(window._calCursor||isoOf(new Date()));
+function calMove(dir){const cal=window._calMode==='gregorian'?'gregory':'persian';let d=parseISO(window._calCursor||isoOf(new Date()));
  while(calParts(d,cal).day>1)d.setDate(d.getDate()-1);
  if(dir<0)d.setDate(d.getDate()-1);else{const m=calParts(d,cal).month;while(calParts(d,cal).month===m)d.setDate(d.getDate()+1);}
  window._calCursor=isoOf(d);renderCalendar(document.getElementById('view'));}
 function calSetMode(m){window._calMode=m;renderCalendar(document.getElementById('view'));}
 function calToday(){window._calCursor=isoOf(new Date());renderCalendar(document.getElementById('view'));}
 function monthCalendarHTML(){
- const hijri=window._calMode==='hijri',cal=hijri?'islamic':'persian';
+ const greg=window._calMode==='gregorian',cal=greg?'gregory':'persian';
  let first=parseISO(window._calCursor||isoOf(new Date()));
  while(calParts(first,cal).day>1)first.setDate(first.getDate()-1);
- const fp=calParts(first,cal),monthName=(hijri?H_MONTHS:J_MONTHS)[fp.month-1];
+ const fp=calParts(first,cal),monthName=(greg?G_MONTHS:J_MONTHS)[fp.month-1];
  const days=[];const cur=new Date(first);
  while(calParts(cur,cal).month===fp.month){days.push(new Date(cur));cur.setDate(cur.getDate()+1);}
  const offset=(first.getDay()+1)%7; // Saturday first
@@ -320,21 +375,22 @@ function monthCalendarHTML(){
  let cells=dow.map((d,i)=>'<div class="cal-dow'+(i===6?' fri':'')+'">'+d+'</div>').join('');
  for(let i=0;i<offset;i++)cells+='<div></div>';
  cells+=days.map(d=>{const iso=isoOf(d),p=calParts(d,cal),evs=evByDay[iso]||[];
-  return '<button type="button" class="cal-cell'+(d.getDay()===5?' fri':'')+(iso===todayIso?' today':'')+'" onclick="eventForm(\''+iso+'\')" title="'+esc(faDate(iso))+' · '+esc(faDate(iso,'islamic'))+'"><span class="d">'+p.day.toLocaleString('fa-IR')+'</span>'+
+  return '<button type="button" class="cal-cell'+(d.getDay()===5?' fri':'')+(iso===todayIso?' today':'')+'" onclick="eventForm(\''+iso+'\')" title="'+esc(faDate(iso))+' · '+esc(faDate(iso,'gregory'))+'"><span class="d">'+p.day.toLocaleString(greg?'en-US':'fa-IR')+'</span>'+
   evs.slice(0,2).map(e=>'<span class="cal-ev">'+esc(e.title)+'</span>').join('')+(evs.length>2?'<span class="cal-ev">+'+(evs.length-2).toLocaleString('fa-IR')+' رویداد دیگر</span>':'')+'</button>';}).join('');
- return '<div class="card"><h3 style="margin:0 0 12px">📅 '+(lang()==='fa'?'تقویم':'Calendar')+'</h3><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString('fa-IR')+'</h3>'+
- '<div class="seg"><button class="'+(!hijri?'on':'')+'" onclick="calSetMode(\'jalali\')">شمسی</button><button class="'+(hijri?'on':'')+'" onclick="calSetMode(\'hijri\')">قمری</button></div>'+
+ return '<div class="card"><h3 style="margin:0 0 12px">📅 '+(lang()==='fa'?'تقویم':'Calendar')+'</h3><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString(greg?'en-US':'fa-IR')+'</h3>'+
+ '<div class="seg"><button class="'+(!greg?'on':'')+'" onclick="calSetMode(\'jalali\')">شمسی</button><button class="'+(greg?'on':'')+'" onclick="calSetMode(\'gregorian\')">میلادی</button></div>'+
  '<button class="btn small secondary" onclick="calMove(-1)">ماه قبل</button><button class="btn small secondary" onclick="calToday()">امروز</button><button class="btn small secondary" onclick="calMove(1)">ماه بعد</button></div>'+
- '<div class="cal-grid">'+cells+'</div><p class="muted" style="margin:10px 2px 0">روی هر روز بزن تا برای همان روز رویداد ثبت کنی. امروز: '+esc(faDate(todayIso))+' · '+esc(faDate(todayIso,'islamic'))+'</p></div>';}
+ '<div class="cal-grid">'+cells+'</div><p class="muted" style="margin:10px 2px 0">روی هر روز بزن تا برای همان روز رویداد ثبت کنی. امروز: '+esc(faDate(todayIso))+' · '+esc(faDate(todayIso,'gregory'))+'</p></div>';}
 function renderCalendar(el){
  el.innerHTML=monthCalendarHTML()+'<div class="grid2"><div class="card"><div class="row"><h3 style="flex:1">'+(lang()==='fa'?'رویدادها (امتحان، جلسه، مهلت)':'Events (exams, sessions, deadlines)')+'</h3><button class="btn small" onclick="eventForm()">+ رویداد</button></div>'+
- (S.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>'<p><span class="icon-tile" style="width:30px;height:30px;flex-basis:30px;font-size:15px">📅</span> '+esc(e.title)+' <span class="muted">'+esc(faDate(e.date))+' ('+esc(faDate(e.date,'islamic'))+') · '+esc(className(e.classId))+'</span> <button class="btn small danger" onclick="confirmDelete(\'events\',\''+e.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ (S.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>'<p><span class="icon-tile" style="width:30px;height:30px;flex-basis:30px;font-size:15px">📅</span> '+esc(e.title)+' <span class="muted">'+esc(faDate(e.date))+' ('+esc(faDate(e.date,'gregory'))+') · '+esc(className(e.classId))+'</span> <button class="btn small danger" onclick="confirmDelete(\'events\',\''+e.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
  '<div class="card"><div class="row"><h3 style="flex:1">📝 '+(lang()==='fa'?'تکلیف':'Homework')+'</h3><button class="btn small" onclick="assignmentForm()">+ تکلیف</button></div>'+
  (S.assignments.slice().reverse().map(a=>'<p>📝 '+esc(a.title)+' <span class="muted">'+esc(className(a.classId))+' · مهلت '+(a.dueDate?esc(faDate(a.dueDate)):'—')+'</span> <button class="btn small secondary" onclick="assignmentStatusForm(\''+a.id+'\')">وضعیت دانش‌آموزان</button> <button class="btn small danger" onclick="confirmDelete(\'assignments\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>'+
  '<div class="card"><h3>✅ '+(lang()==='fa'?'حضور و غیاب':'Attendance')+'</h3><div class="row"><select id="attClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(window._attClass===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
- '<input type="date" id="attDate" value="'+(window._attDate||new Date().toISOString().slice(0,10))+'"></div><div id="attList" style="margin-top:10px"></div></div>';
+ '<input type="date" id="attDate" value="'+(window._attDate||new Date().toISOString().slice(0,10))+'"></div><div id="attList" style="margin-top:10px"></div><h4 style="margin:18px 0 6px">خلاصه حضور و غیاب هر تاریخ</h4><div id="attSummary"></div></div>';
  const drawAtt=()=>{const cid=document.getElementById('attClass').value,date=document.getElementById('attDate').value;window._attClass=cid;window._attDate=date;
   const studs=enrolledStudents(cid);
+  document.getElementById('attSummary').innerHTML=attendanceSummaryHTML(cid);
   document.getElementById('attList').innerHTML=studs.length?'<table><tr><th>دانش‌آموز</th><th>حاضر</th><th>غایب</th><th>تأخیر</th></tr>'+studs.map(s=>{const cur=S.attendance.find(a=>a.studentId===s.id&&a.classId===cid&&a.date===date);
    return '<tr><td>'+esc(s.firstName+' '+s.lastName)+'</td>'+['present','absent','late'].map(st=>'<td><input type="radio" name="att-'+s.id+'" value="'+st+'"'+(cur&&cur.status===st?' checked':'')+'></td>').join('')+'</tr>';}).join('')+'</table><button class="btn" style="margin-top:10px" onclick="saveAttendance()">ثبت حضور و غیاب</button>':'<div class="empty">دانش‌آموزی در این کلاس نیست.</div>';};
  document.getElementById('attClass').onchange=drawAtt;document.getElementById('attDate').onchange=drawAtt;drawAtt();}
@@ -345,9 +401,9 @@ async function saveAttendance(){const cid=window._attClass,date=window._attDate;
   else await api('POST','/api/attendance',{studentId:s.id,classId:cid,date,status:r.value});}
  await load();toast('حضور و غیاب ثبت شد ✓');}
 function eventForm(iso){const d=iso||isoOf(new Date());
- modal('رویداد جدید · '+faDate(d)+' · '+faDate(d,'islamic'),[{name:'title',label:'عنوان',required:1},
+ modal('رویداد جدید · '+faDate(d)+' · '+faDate(d,'gregory'),[{name:'title',label:'عنوان',required:1},
  {name:'classId',label:'کلاس',type:'select',options:S.classes.map(c=>({value:c.id,label:c.name}))},
- {name:'date',label:'تاریخ (میلادی در تقویم انتخاب می‌شود؛ معادل شمسی و قمری بالا نوشته شده)',type:'date',value:d},{name:'note',label:'یادداشت',type:'textarea'}],
+ {name:'date',label:'تاریخ (معادل شمسی و میلادی بالا نوشته شده)',type:'date',value:d},{name:'note',label:'یادداشت',type:'textarea'}],
  async v=>{await api('POST','/api/events',v);window._calCursor=v.date;});}
 function assignmentForm(){modal('تکلیف جدید',[{name:'title',label:'عنوان',required:1},
  {name:'classId',label:'کلاس',type:'select',options:S.classes.map(c=>({value:c.id,label:c.name}))},
