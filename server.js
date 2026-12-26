@@ -53,11 +53,58 @@ function supabaseHeaders(extra) {
 }
 
 async function supabaseFetch(urlPath, options) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
+  // Retry transient network failures (seen in practice: dropped connections).
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      return await fetch(SUPABASE_URL + urlPath, Object.assign({}, options, { signal: controller.signal }));
+    } catch (e) {
+      lastError = e;
+      if (attempt < 2) await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+    } finally { clearTimeout(timer); }
+  }
+  throw lastError;
+}
+
+// Auth proxy: the browser talks only to this server (same origin). Direct
+// browser -> *.supabase.co calls fail for many users in Iran (filtering /
+// unreliable routing), which showed up as a generic login error even though
+// the keys and endpoints were correct. The server forwards to Supabase Auth
+// with the publishable key in the apikey header only (sb_ keys are not JWTs
+// and must never be sent as Authorization: Bearer).
+const AUTH_ROUTES = {
+  '/api/auth/signup':  { method: 'POST', path: '/auth/v1/signup' },
+  '/api/auth/login':   { method: 'POST', path: '/auth/v1/token?grant_type=password' },
+  '/api/auth/refresh': { method: 'POST', path: '/auth/v1/token?grant_type=refresh_token' },
+  '/api/auth/recover': { method: 'POST', path: '/auth/v1/recover' },
+  '/api/auth/logout':  { method: 'POST', path: '/auth/v1/logout', userToken: true },
+  '/api/auth/user':    { method: 'GET',  path: '/auth/v1/user', userToken: true },
+  '/api/auth/password':{ method: 'PUT',  path: '/auth/v1/user', userToken: true }
+};
+async function handleAuthProxy(req, res, pathname) {
+  const route = AUTH_ROUTES[pathname];
+  if (!route || req.method !== route.method) return send(res, 404, { error: 'Not found' });
+  if (!authRequired) return send(res, 400, { msg: 'Auth is not configured on the server' });
+  const body = route.method === 'GET' ? null : await readBody(req).catch(() => ({}));
+  const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLISHABLE_KEY || SUPABASE_SERVER_KEY };
+  if (route.userToken) {
+    const auth = String(req.headers.authorization || '');
+    if (auth.startsWith('Bearer ')) headers.Authorization = auth;
+  }
   try {
-    return await fetch(SUPABASE_URL + urlPath, Object.assign({}, options, { signal: controller.signal }));
-  } finally { clearTimeout(timer); }
+    const upstream = await supabaseFetch(route.path, {
+      method: route.method, headers,
+      body: body === null ? undefined : JSON.stringify(body)
+    });
+    const text = await upstream.text();
+    let data; try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { msg: text.slice(0, 300) }; }
+    return send(res, upstream.status, data);
+  } catch (e) {
+    console.error('auth proxy error:', e.message);
+    return send(res, 502, { msg: 'Could not reach the login service; try again', error_code: 'upstream_unreachable' });
+  }
 }
 
 // ---- per-teacher state cache ----
@@ -209,6 +256,8 @@ const server = http.createServer(async (req, res) => {
           publishableKey: authRequired ? SUPABASE_PUBLISHABLE_KEY : ''
         });
       }
+
+      if (url.pathname.startsWith('/api/auth/')) return handleAuthProxy(req, res, url.pathname);
 
       // Resolve whose data this request touches.
       let entry, save;

@@ -158,16 +158,30 @@ let CONFIG={authRequired:false,supabaseUrl:'',publishableKey:''};
 let SESSION=null;
 try{SESSION=JSON.parse(localStorage.getItem('myclass-session')||'null');}catch(e){SESSION=null;}
 const LOGIN_T={
-fa:{sub:'برای هر معلم، حساب جدا؛ فقط کلاس‌های خودت را می‌بینی',login:'ورود',register:'ثبت‌نام',name:'نام و نام خانوادگی',email:'ایمیل',phone:'شماره تلفن (اختیاری)',pass:'رمز عبور',enter:'ورود',create:'ساختن حساب',forgot:'رمز را فراموش کرده‌ام',logout:'خروج',wrong:'ایمیل یا رمز اشتباه است',exists:'با این ایمیل قبلاً حساب ساخته شده؛ وارد شو',weak:'رمز باید حداقل ۶ حرف باشد',checkEmail:'حسابت ساخته شد؛ ایمیلت را باز کن و روی لینک تأیید بزن، بعد وارد شو',resetSent:'لینک بازیابی رمز به ایمیلت فرستاده شد',enterEmail:'اول ایمیلت را بنویس',newPass:'رمز جدید',savePass:'ذخیره رمز جدید',passSaved:'رمز جدید ذخیره شد ✓',setup:'تنظیمات سرور کامل نیست؛ مدیر سایت باید SUPABASE_PUBLISHABLE_KEY را در Render اضافه کند',generic:'خطایی پیش آمد؛ دوباره امتحان کن',account:'حساب معلم'},
-en:{sub:'A separate account for every teacher; you only see your own classes',login:'Log in',register:'Register',name:'Full name',email:'Email',phone:'Phone (optional)',pass:'Password',enter:'Log in',create:'Create account',forgot:'Forgot password',logout:'Log out',wrong:'Wrong email or password',exists:'An account with this email already exists; log in',weak:'Password must be at least 6 characters',checkEmail:'Account created; open your email, tap the confirmation link, then log in',resetSent:'A password reset link was sent to your email',enterEmail:'Enter your email first',newPass:'New password',savePass:'Save new password',passSaved:'New password saved ✓',setup:'Server setup is incomplete; the site admin must add SUPABASE_PUBLISHABLE_KEY in Render',generic:'Something went wrong; try again',account:'Teacher account'},
-ckb:{sub:'بۆ هەر مامۆستایەک هەژمارێکی جیا؛ تەنها پۆلەکانی خۆت دەبینیت',login:'چوونەژوورەوە',register:'تۆمارکردن',name:'ناو و ناوی خێزان',email:'ئیمەیڵ',phone:'ژمارەی تەلەفۆن (ئارەزوومەندانە)',pass:'وشەی نهێنی',enter:'چوونەژوورەوە',create:'دروستکردنی هەژمار',forgot:'وشەی نهێنیم لەبیر چووە',logout:'چوونەدەرەوە',wrong:'ئیمەیڵ یان وشەی نهێنی هەڵەیە',exists:'بەم ئیمەیڵە پێشتر هەژمار دروست کراوە؛ بچۆرە ژوورەوە',weak:'وشەی نهێنی دەبێت لانیکەم ٦ پیت بێت',checkEmail:'هەژمارەکەت دروست کرا؛ ئیمەیڵەکەت بکەرەوە و کلیک لەسەر لینکی پشتڕاستکردنەوە بکە، پاشان بچۆرە ژوورەوە',resetSent:'لینکی گەڕاندنەوەی وشەی نهێنی بۆ ئیمەیڵەکەت نێردرا',enterEmail:'سەرەتا ئیمەیڵەکەت بنووسە',newPass:'وشەی نهێنیی نوێ',savePass:'پاشەکەوتکردنی وشەی نهێنیی نوێ',passSaved:'وشەی نهێنیی نوێ پاشەکەوت کرا ✓',setup:'ڕێکخستنی سێرڤەر تەواو نییە؛ بەڕێوەبەری ماڵپەڕەکە دەبێت SUPABASE_PUBLISHABLE_KEY لە Render زیاد بکات',generic:'هەڵەیەک ڕوویدا؛ دووبارە هەوڵ بدە',account:'هەژماری مامۆستا'}};
+fa:{sub:'برای هر معلم، حساب جدا؛ فقط کلاس‌های خودت را می‌بینی',login:'ورود',register:'ثبت‌نام',name:'نام و نام خانوادگی',email:'ایمیل',phone:'شماره تلفن (اختیاری)',pass:'رمز عبور',enter:'ورود',create:'ساختن حساب',forgot:'رمز را فراموش کرده‌ام',logout:'خروج',wrong:'ایمیل یا رمز اشتباه است',exists:'با این ایمیل قبلاً حساب ساخته شده؛ وارد شو',weak:'رمز باید حداقل ۶ حرف باشد',checkEmail:'حسابت ساخته شد؛ ایمیلت را باز کن و روی لینک تأیید بزن، بعد وارد شو',resetSent:'لینک بازیابی رمز به ایمیلت فرستاده شد',enterEmail:'اول ایمیلت را بنویس',newPass:'رمز جدید',savePass:'ذخیره رمز جدید',passSaved:'رمز جدید ذخیره شد ✓',setup:'تنظیمات سرور کامل نیست؛ مدیر سایت باید SUPABASE_PUBLISHABLE_KEY را در Render اضافه کند',generic:'خطایی پیش آمد؛ دوباره امتحان کن',notConfirmed:'ایمیلت هنوز تأیید نشده؛ روی لینک تأیید در ایمیلت بزن، بعد وارد شو',rate:'تلاش‌های زیادی انجام شد؛ چند دقیقه صبر کن و دوباره امتحان کن',badEmail:'ایمیل درست نیست',network:'ارتباط با سرور برقرار نشد؛ اینترنت را چک کن و دوباره امتحان کن',account:'حساب معلم'},
+en:{sub:'A separate account for every teacher; you only see your own classes',login:'Log in',register:'Register',name:'Full name',email:'Email',phone:'Phone (optional)',pass:'Password',enter:'Log in',create:'Create account',forgot:'Forgot password',logout:'Log out',wrong:'Wrong email or password',exists:'An account with this email already exists; log in',weak:'Password must be at least 6 characters',checkEmail:'Account created; open your email, tap the confirmation link, then log in',resetSent:'A password reset link was sent to your email',enterEmail:'Enter your email first',newPass:'New password',savePass:'Save new password',passSaved:'New password saved ✓',setup:'Server setup is incomplete; the site admin must add SUPABASE_PUBLISHABLE_KEY in Render',generic:'Something went wrong; try again',notConfirmed:'Your email is not confirmed yet; tap the confirmation link in your email, then log in',rate:'Too many attempts; wait a few minutes and try again',badEmail:'That email address is not valid',network:'Could not reach the server; check your connection and try again',account:'Teacher account'},
+ckb:{sub:'بۆ هەر مامۆستایەک هەژمارێکی جیا؛ تەنها پۆلەکانی خۆت دەبینیت',login:'چوونە ژوورەوە',register:'تۆمارکردن',name:'ناو و ناوی خێزان',email:'ئیمەیڵ',phone:'ژمارەی تەلەفۆن (ئارەزوومەندانە)',pass:'وشەی نهێنی',enter:'چوونە ژوورەوە',create:'دروستکردنی هەژمار',forgot:'وشەی نهێنیت لەبیر چووە؟',logout:'چوونەدەرەوە',wrong:'ئیمەیڵ یان وشەی نهێنی هەڵەیە',exists:'بەم ئیمەیڵە پێشتر هەژمار دروست کراوە؛ بچۆرە ژوورەوە',weak:'وشەی نهێنی دەبێت لانیکەم ٦ پیت بێت',checkEmail:'هەژمارەکەت دروست کرا؛ ئیمەیڵەکەت بکەرەوە و کلیک لەسەر لینکی پشتڕاستکردنەوە بکە، پاشان بچۆرە ژوورەوە',resetSent:'لینکی گەڕاندنەوەی وشەی نهێنی بۆ ئیمەیڵەکەت نێردرا',enterEmail:'سەرەتا ئیمەیڵەکەت بنووسە',newPass:'وشەی نهێنیی نوێ',savePass:'پاشەکەوتکردنی وشەی نهێنیی نوێ',passSaved:'وشەی نهێنیی نوێ پاشەکەوت کرا ✓',setup:'ڕێکخستنی سێرڤەر تەواو نییە؛ بەڕێوەبەری ماڵپەڕەکە دەبێت SUPABASE_PUBLISHABLE_KEY لە Render زیاد بکات',generic:'هەڵەیەک ڕوویدا؛ دووبارە هەوڵ بدە',notConfirmed:'ئیمەیڵەکەت هێشتا پشتڕاست نەکراوەتەوە؛ کلیک لەسەر لینکی پشتڕاستکردنەوە لە ئیمەیڵەکەت بکە، پاشان بچۆرە ژوورەوە',rate:'هەوڵی زۆر درا؛ چەند خولەکێک چاوەڕێ بکە و دووبارە هەوڵ بدە',badEmail:'ئیمەیڵەکە دروست نییە',network:'پەیوەندی بە سێرڤەرەوە نەکرا؛ ئینتەرنێتەکەت بپشکنە و دووبارە هەوڵ بدە',account:'هەژماری مامۆستا'}};
 let loginLang=localStorage.getItem('myclass-login-lang')||'fa';
 let authMode='login', authMsg='', authErr='';
 function saveSession(sess){SESSION=sess;if(sess)localStorage.setItem('myclass-session',JSON.stringify(sess));else localStorage.removeItem('myclass-session');
  AUTH.user=sess?sess.user:null;AUTH.authenticated=Boolean(sess&&sess.access_token);}
-async function sbAuth(path,body,token){const r=await fetch(CONFIG.supabaseUrl+path,{method:'POST',
- headers:{'Content-Type':'application/json',apikey:CONFIG.publishableKey,...(token?{Authorization:'Bearer '+token}:{})},
+// Auth goes through our own server (/api/auth/*), never directly to
+// supabase.co from the browser: direct calls fail for many users in Iran.
+const AUTH_PATHS={'/auth/v1/signup':'/api/auth/signup','/auth/v1/token?grant_type=password':'/api/auth/login',
+ '/auth/v1/token?grant_type=refresh_token':'/api/auth/refresh','/auth/v1/recover':'/api/auth/recover',
+ '/auth/v1/logout':'/api/auth/logout'};
+async function sbAuth(path,body,token){const r=await fetch(AUTH_PATHS[path]||path,{method:'POST',
+ headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
  body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));return{r,d};}
+function authError(d,L){const code=(d&&(d.error_code||d.code))||'';const msg=(d&&(d.msg||d.message||d.error_description||d.error))||'';
+ if(code==='invalid_credentials'||/invalid login credentials/i.test(msg))return L.wrong;
+ if(code==='email_not_confirmed'||/email not confirmed/i.test(msg))return L.notConfirmed;
+ if(code==='user_already_exists'||/already registered|already exists/i.test(msg))return L.exists;
+ if(code==='weak_password'||/password should be|password.*at least/i.test(msg))return L.weak;
+ if(/rate limit|too many/i.test(msg)||code==='over_request_rate_limit'||code==='over_email_send_rate_limit')return L.rate;
+ if(/invalid email|unable to validate email/i.test(msg))return L.badEmail;
+ if(code==='upstream_unreachable')return L.network;
+ return msg?L.generic+' ('+msg+')':L.generic;}
 function sessionFrom(d){return{access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600),user:d.user};}
 async function refreshSession(){if(!SESSION||!SESSION.refresh_token)return false;
  try{const{r,d}=await sbAuth('/auth/v1/token?grant_type=refresh_token',{refresh_token:SESSION.refresh_token});
@@ -197,14 +211,14 @@ function showLogin(mode){if(mode)authMode=mode;const L=LOGIN_T[loginLang]||LOGIN
  '<div class="login-langs">'+[['fa','فارسی'],['en','English'],['ckb','کوردی']].map(x=>'<button type="button" class="'+(loginLang===x[0]?'on':'')+'" onclick="setLoginLang(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div></form></div>';
  document.getElementById('loginForm').onsubmit=submitAuth;}
 async function submitAuth(e){e.preventDefault();const L=LOGIN_T[loginLang]||LOGIN_T.fa;authErr='';authMsg='';
- if(!CONFIG.publishableKey){authErr=L.setup;showLogin();return;}
+ if(!CONFIG.authRequired){authErr=L.setup;showLogin();return;}
  const pass=document.getElementById('authPass').value;
  try{
   if(authMode==='recovery'){
-   const r=await fetch(CONFIG.supabaseUrl+'/auth/v1/user',{method:'PUT',
-    headers:{'Content-Type':'application/json',apikey:CONFIG.publishableKey,Authorization:'Bearer '+SESSION.access_token},
+   const r=await fetch('/api/auth/password',{method:'PUT',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+SESSION.access_token},
     body:JSON.stringify({password:pass})});
-   if(!r.ok)throw new Error('x');
+   if(!r.ok){const d=await r.json().catch(()=>({}));authErr=authError(d,L);showLogin('recovery');return;}
    authMsg=L.passSaved;authMode='login';history.replaceState(null,'',location.pathname);
    document.getElementById('loginRoot').hidden=true;await load();return;}
   const email=document.getElementById('authEmail').value.trim();
@@ -212,13 +226,13 @@ async function submitAuth(e){e.preventDefault();const L=LOGIN_T[loginLang]||LOGI
    const name=document.getElementById('authName').value.trim();
    const phone=document.getElementById('authPhone').value.trim();
    const{r,d}=await sbAuth('/auth/v1/signup',{email,password:pass,data:{full_name:name,phone}});
-   if(!r.ok){authErr=/already|exists/i.test(d.msg||d.message||'')?L.exists:/password/i.test(d.msg||d.message||'')?L.weak:L.generic;showLogin();return;}
+   if(!r.ok){authErr=authError(d,L);showLogin();return;}
    if(d.access_token){saveSession(sessionFrom(d));document.getElementById('loginRoot').hidden=true;await load();return;}
    authMsg=L.checkEmail;authMode='login';showLogin();return;}
   const{r,d}=await sbAuth('/auth/v1/token?grant_type=password',{email,password:pass});
-  if(!r.ok||!d.access_token){authErr=L.wrong;showLogin();return;}
+  if(!r.ok||!d.access_token){authErr=authError(d,L);showLogin();return;}
   saveSession(sessionFrom(d));document.getElementById('loginRoot').hidden=true;await load();
- }catch(err){authErr=L.generic;showLogin();}}
+ }catch(err){authErr=L.network;showLogin();}}
 async function forgotPass(){const L=LOGIN_T[loginLang]||LOGIN_T.fa;authErr='';authMsg='';
  const email=(document.getElementById('authEmail')||{}).value||'';
  if(!email.trim()){authErr=L.enterEmail;showLogin();return;}
@@ -238,8 +252,8 @@ async function boot(){try{const r=await fetch('/api/config');CONFIG=await r.json
  if(AUTH.authRequired){
   if(!(await ensureFresh())){showLogin('login');return;}
   // Fill in teacher name/email if session came from a link.
-  if(!AUTH.user){try{const r=await fetch(CONFIG.supabaseUrl+'/auth/v1/user',
-   {headers:{apikey:CONFIG.publishableKey,Authorization:'Bearer '+SESSION.access_token}});
+  if(!AUTH.user){try{const r=await fetch('/api/auth/user',
+   {headers:{Authorization:'Bearer '+SESSION.access_token}});
    if(r.ok){SESSION.user=await r.json();saveSession(SESSION);}}catch(e){}}
  }
  await load();}
