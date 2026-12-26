@@ -137,15 +137,89 @@ body[data-theme="dark"] .pick-item{background:rgba(255,255,255,.08);border-color
 let S=null, view='dashboard', profileId=null, classDetailId=null;
 const MONTHS=['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد'];
 const T={fa:{dashboard:'داشبورد',classes:'کلاس‌ها',students:'دانش‌آموزان',gradebook:'دفتر نمره',calendar:'تقویم، تکلیف و حضور و غیاب',reports:'گزارش‌ها',settings:'تنظیمات',search:'جستجوی دانش‌آموز، کلاس، تلفن...',save:'ذخیره',cancel:'انصراف',del:'حذف',edit:'ویرایش',add:'افزودن',empty:'هنوز چیزی ثبت نشده است.'},
-en:{dashboard:'Dashboard',classes:'Classes',students:'Students',gradebook:'Gradebook',calendar:'Calendar, Homework & Attendance',reports:'Reports',settings:'Settings',search:'Search student, class, phone...',save:'Save',cancel:'Cancel',del:'Delete',edit:'Edit',add:'Add',empty:'Nothing recorded yet.'}};
+en:{dashboard:'Dashboard',classes:'Classes',students:'Students',gradebook:'Gradebook',calendar:'Calendar, Homework & Attendance',reports:'Reports',settings:'Settings',search:'Search student, class, phone...',save:'Save',cancel:'Cancel',del:'Delete',edit:'Edit',add:'Add',empty:'Nothing recorded yet.'},
+ckb:{dashboard:'داشبۆرد',classes:'پۆلەکان',students:'خوێندکارەکان',gradebook:'دەفتەری نمرەکان',calendar:'ڕۆژژمێر، ئەرک و ئامادەبوون',reports:'ڕاپۆرتەکان',settings:'ڕێکخستنەکان',search:'گەڕان بەدوای خوێندکار، پۆل، تەلەفۆن...',save:'پاشەکەوتکردن',cancel:'پاشگەزبوونەوە',del:'سڕینەوە',edit:'دەستکاریکردن',add:'زیادکردن',empty:'هێشتا هیچ تۆمار نەکراوە.'}};
+// Kurdish Sorani (ckb) translations for the remaining UI strings, keyed by the Persian source text.
+const CKB={
+'در حال بارگذاری...':'لە بارکردندایە...','خطا در بارگذاری:':'هەڵە لە بارکردندا:','خطا':'هەڵە',
+'+ کلاس جدید':'+ پۆلی نوێ','کلاس جدید':'پۆلی نوێ','ویرایش کلاس':'دەستکاریکردنی پۆل','نام کلاس':'ناوی پۆل',
+'درس':'وانە','پایه':'قۆناغ','سال تحصیلی':'ساڵی خوێندن','توضیحات':'ڕوونکردنەوە',
+'+ دانش‌آموز':'+ خوێندکار','ثبت نمره':'تۆمارکردنی نمرە','کلاس فعال':'پۆلی چالاک','دانش‌آموز':'خوێندکار',
+'میانگین کلی':'تێکڕای گشتی','مجموع امتیازها':'کۆی خاڵەکان','نیازمند بررسی':'پێویستی بە پێداچوونەوەیە',
+'در حال پیشرفت':'لە پێشکەوتندایە','روند میانگین ماهانه':'ڕەوتی تێکڕای مانگانە','مقایسه کلاس‌ها':'بەراوردکردنی پۆلەکان',
+'توزیع نمره‌ها':'دابەشبوونی نمرەکان','یادآوری‌های پیش رو':'بیرخستنەوەکانی داهاتوو','بیشترین پیشرفت':'زۆرترین پێشکەوتن',
+'امتیازهای اخیر':'خاڵەکانی ئەم دواییە','جستجوی کلاس...':'گەڕان بەدوای پۆل...','بایگانی':'ئەرشیف',
+'میانگین:':'تێکڕا:','باز کردن':'کردنەوە','فعال‌سازی':'چالاککردن','هنوز کلاسی نداری. اولین کلاس را بساز 💚':'هێشتا هیچ پۆلێکت نییە. یەکەم پۆل دروست بکە 💚',
+'هنوز حضور و غیابی ثبت نشده است.':'هێشتا ئامادەبوون تۆمار نەکراوە.','تاریخ':'بەروار','حاضر':'ئامادە','غایب':'نەهاتوو','تأخیر':'دواکەوتوو',
+'حضور و غیاب':'ئامادەبوون و نەهاتن','ثبت حضور و غیاب':'تۆمارکردنی ئامادەبوون','دانش‌آموزی در این کلاس نیست.':'هیچ خوێندکارێک لەم پۆلەدا نییە.',
+'خلاصه حضور و غیاب هر تاریخ':'پوختەی ئامادەبوونی هەر بەروارێک','حضور و غیاب ثبت شد ✓':'ئامادەبوون تۆمار کرا ✓',
+'← برگشت':'← گەڕانەوە','میانگین کلاس:':'تێکڕای پۆل:','ترم ۱:':'وەرزی ١:','ترم ۲:':'وەرزی ٢:',
+'دانش‌آموزان':'خوێندکارەکان','+ افزودن دانش‌آموز':'+ زیادکردنی خوێندکار','نام':'ناو','میانگین':'تێکڕا','نهایی':'کۆتایی',
+'امتیاز خالص':'خاڵی پوخت','حذف از کلاس':'سڕینەوە لە پۆل','سابقه امتیازها':'مێژووی خاڵەکان','از این کلاس حذف شود؟':'لەم پۆلە بسڕدرێتەوە؟',
+'افزودن دانش‌آموز به':'زیادکردنی خوێندکار بۆ','از لیست دانش‌آموزان ذخیره‌شده، هرکدام را که می‌خواهی تیک بزن و اضافه کن.':'لە لیستی خوێندکارە پاشەکەوتکراوەکان، هەرکامێکت دەوێت هەڵیبژێرە و زیادی بکە.',
+'جستجو در دانش‌آموزان ذخیره‌شده...':'گەڕان لە خوێندکارە پاشەکەوتکراوەکان...','افزودن انتخاب‌شده‌ها':'زیادکردنی هەڵبژێردراوەکان',
+'دانش‌آموز جدید':'خوێندکاری نوێ','نام خانوادگی':'ناوی خێزان','ساختن و افزودن به کلاس':'دروستکردن و زیادکردن بۆ پۆل',
+'کد':'کۆد','در هیچ کلاسی نیست':'لە هیچ پۆلێکدا نییە','چیزی پیدا نشد.':'هیچ نەدۆزرایەوە.',
+'همه دانش‌آموزان ذخیره‌شده در این کلاس هستند؛ دانش‌آموز جدید بساز.':'هەموو خوێندکارە پاشەکەوتکراوەکان لەم پۆلەدان؛ خوێندکارێکی نوێ دروست بکە.',
+'اول حداقل یک دانش‌آموز را تیک بزن':'سەرەتا لانیکەم یەک خوێندکار هەڵبژێرە','دانش‌آموز به کلاس اضافه شد ✓':'خوێندکار بۆ پۆل زیاد کرا ✓',
+'نام دانش‌آموز جدید را وارد کن':'ناوی خوێندکارە نوێکە بنووسە','دانش‌آموز جدید ساخته و به کلاس اضافه شد ✓':'خوێندکاری نوێ دروست کرا و بۆ پۆل زیاد کرا ✓',
+'ویرایش دانش‌آموز':'دەستکاریکردنی خوێندکار','تلفن':'تەلەفۆن','کد دانش‌آموزی':'کۆدی خوێندکار','تاریخ تولد':'بەرواری لەدایکبوون',
+'یادداشت اولیه':'تێبینیی سەرەتایی','فعال':'چالاک','+ دانش‌آموز جدید':'+ خوێندکاری نوێ','همه کلاس‌ها':'هەموو پۆلەکان',
+'مرتب‌سازی: نام':'ڕیزکردن: ناو','کلاس‌ها':'پۆلەکان','امتیاز':'خاڵ','غیرفعال':'ناچالاک','هنوز دانش‌آموزی ثبت نشده.':'هێشتا هیچ خوێندکارێک تۆمار نەکراوە.',
+'تلفن:':'تەلەفۆن:','کد:':'کۆد:','تولد:':'لەدایکبوون:','امتیاز:':'خاڵ:','با + و − مستقیم مثبت یا منفی بده':'بە + و − ڕاستەوخۆ خاڵی ئەرێنی یان نەرێنی بدە',
+'بالاترین':'بەرزترین','پایین‌ترین':'نزمترین','امتیاز مثبت':'خاڵی ئەرێنی','امتیاز منفی':'خاڵی نەرێنی','خالص':'پوخت',
+'کلاس‌ها و نمره نهایی':'پۆلەکان و نمرەی کۆتایی','· میانگین':'· تێکڕا','· نهایی':'· کۆتایی','نمره‌ها':'نمرەکان',
+'کلاس':'پۆل','نوع':'جۆر','نمره':'نمرە','حذف':'سڕینەوە','یادداشت‌های خصوصی':'تێبینییە تایبەتەکان','+ یادداشت':'+ تێبینی',
+'یادداشت جدید':'تێبینیی نوێ','متن':'دەق','ماهانه':'مانگانە','ترم ۱':'وەرزی ١','ترم ۲':'وەرزی ٢','میان‌ترم':'ناوەڕاستی وەرز',
+'پایان‌ترم':'کۆتایی وەرز','دوره سفارشی':'ماوەی تایبەت','مقیاس:':'پێوەر:','اول یک کلاس بساز.':'سەرەتا پۆلێک دروست بکە.',
+'نمره‌های ثبت‌شده':'نمرە تۆمارکراوەکان','مجموع':'کۆ','نمره جدید':'نمرەی نوێ','یادداشت':'تێبینی','ثبت':'تۆمارکردن',
+'ثبت همه نمره‌های واردشده':'تۆمارکردنی هەموو نمرە نووسراوەکان','در این کلاس دانش‌آموزی نیست.':'لەم پۆلەدا هیچ خوێندکارێک نییە.',
+'نمره را وارد کن':'نمرەکە بنووسە','نمره باید بین ۰ تا':'نمرە دەبێت لەنێوان ٠ تا','باشد':'بێت','نمره ثبت شد ✓':'نمرە تۆمار کرا ✓',
+'نمره':'نمرە','خارج از مقیاس است':'لە دەرەوەی پێوەرەکەیە','نمره ثبت شد':'نمرە تۆمار کرا',
+'فروردین':'خاکەلێوە','اردیبهشت':'گوڵان','خرداد':'جۆزەردان','تیر':'پووشپەڕ','مرداد':'گەلاوێژ','شهریور':'خەرمانان',
+'مهر':'ڕەزبەر','آبان':'گەڵاڕێزان','آذر':'سەرماوەز','دی':'بەفرانبار','بهمن':'ڕێبەندان','اسفند':'ڕەشەمێ',
+'ژانویه':'کانونی دووەم','فوریه':'شوبات','مارس':'ئازار','آوریل':'نیسان','مه':'ئایار','ژوئن':'حوزەیران','ژوئیه':'تەممووز',
+'اوت':'ئاب','سپتامبر':'ئەیلوول','اکتبر':'تشرینی یەکەم','نوامبر':'تشرینی دووەم','دسامبر':'کانونی یەکەم',
+'شنبه':'شەممە','یکشنبه':'یەکشەممە','دوشنبه':'دووشەممە','سه‌شنبه':'سێشەممە','چهارشنبه':'چوارشەممە','پنجشنبه':'پێنجشەممە','جمعه':'هەینی',
+'رویداد دیگر':'ڕووداوی تر','تقویم':'ڕۆژژمێر','شمسی':'هەتاوی','میلادی':'زایینی','ماه قبل':'مانگی پێشوو','امروز':'ئەمڕۆ','ماه بعد':'مانگی داهاتوو',
+'روی هر روز بزن تا برای همان روز رویداد ثبت کنی. امروز:':'لەسەر هەر ڕۆژێک بکە بۆ تۆمارکردنی ڕووداو بۆ ئەو ڕۆژە. ئەمڕۆ:',
+'رویدادها (امتحان، جلسه، مهلت)':'ڕووداوەکان (تاقیکردنەوە، کۆبوونەوە، مۆڵەت)','+ رویداد':'+ ڕووداو','تکلیف':'ئەرک','+ تکلیف':'+ ئەرک',
+'مهلت':'مۆڵەت','وضعیت دانش‌آموزان':'دۆخی خوێندکارەکان','رویداد جدید':'ڕووداوی نوێ','عنوان':'ناونیشان',
+'تاریخ (معادل شمسی و میلادی بالا نوشته شده)':'بەروار (هاوتای هەتاوی و زایینی لە سەرەوە نووسراوە)','تکلیف جدید':'ئەرکی نوێ',
+'انجام داده':'ئەنجامی داوە','انجام نداده':'ئەنجامی نەداوە','با تأخیر':'بە دواکەوتنەوە',
+'کارنامه':'بڕوانامەی نمرە','گزارش ماهانه':'ڕاپۆرتی مانگانە','سالانه':'ساڵانە','کلاسی':'پۆلی','همه دانش‌آموزان':'هەموو خوێندکارەکان',
+'چاپ / PDF':'چاپکردن / PDF','خروجی اکسل (CSV)':'هەناردەی ئێکسڵ (CSV)','گزارش':'ڕاپۆرت','ترم۱':'وەرزی ١','ترم۲':'وەرزی ٢',
+'زبان / Language':'زمان / Language','فارسی':'فارسی','حالت':'دۆخ','روشن':'ڕووناک','تاریک':'تاریک','پالت رنگی':'پاڵێتی ڕەنگ',
+'سفید/سبز/نارنجی':'سپی/سەوز/نارنجی','صورتی/بنفش/آبی':'پەمەیی/مۆر/شین','خاکستری/سفید/مشکی':'خۆڵەمێشی/سپی/ڕەش',
+'سرمه‌ای/طلایی/خاکستری':'شینی تۆخ/زێڕین/خۆڵەمێشی','کرمی/قهوه‌ای/شیری':'کرێمی/قاوەیی/شیری',
+'مقیاس نمره':'پێوەری نمرە','وزن نمره نهایی (جمع باید ۱۰۰ باشد)':'کێشی نمرەی کۆتایی (کۆ دەبێت ١٠٠ بێت)','مستمر':'بەردەوام',
+'پشتیبان‌گیری':'پاشەکەوتکردنی یەدەگ','دانلود پشتیبان':'داگرتنی یەدەگ','بازیابی پشتیبان':'گەڕاندنەوەی یەدەگ',
+'روی Render رایگان، دیسک موقتی است؛ هر چند وقت یک بار پشتیبان دانلود کن.':'لەسەر Renderی خۆڕایی، دیسکەکە کاتییە؛ جارجار یەدەگ دابگرە.',
+'جمع وزن‌ها باید ۱۰۰ باشد':'کۆی کێشەکان دەبێت ١٠٠ بێت','ذخیره شد ✓':'پاشەکەوت کرا ✓','بازیابی شد ✓':'گەڕێندرایەوە ✓',
+'فایل پشتیبان معتبر نیست':'فایلی یەدەگ دروست نییە','چیزی پیدا نشد':'هیچ نەدۆزرایەوە',
+'مطمئنی؟ حذف می‌شود و قابل برگشت نیست.':'دڵنیایت؟ دەسڕدرێتەوە و ناگەڕێتەوە.','حذف شد':'سڕایەوە',
+'مثبت':'ئەرێنی','منفی':'نەرێنی','یک مثبت ثبت شد ✓':'خاڵێکی ئەرێنی تۆمار کرا ✓','یک منفی ثبت شد ✓':'خاڵێکی نەرێنی تۆمار کرا ✓'};
+const CKB_KEYS=Object.keys(CKB).sort((a,b)=>b.length-a.length);
+function tr(s){if(lang()!=='ckb'||typeof s!=='string')return s;if(CKB[s.trim()]&&s.trim()===s)return CKB[s];
+ let out=s.replace(/ دی /g,' بەفرانبار ').replace(/ مه /g,' ئایار ');
+ for(const k of CKB_KEYS){if(k.length<3)continue;if(out.includes(k))out=out.split(k).join(CKB[k]);}return out;}
+function translateDOM(root){if(lang()!=='ckb')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+ for(const n of nodes){if(n.parentElement&&['SCRIPT','STYLE'].includes(n.parentElement.tagName))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+ root.querySelectorAll&&root.querySelectorAll('[placeholder],[title]').forEach(el=>{['placeholder','title'].forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,tr(v));});});}
+let _trObs=null;
+function startTranslateObserver(){if(_trObs)_trObs.disconnect();if(lang()!=='ckb')return;
+ _trObs=new MutationObserver(()=>{_trObs.disconnect();translateDOM(document.body);_trObs.observe(document.body,{childList:true,subtree:true});});
+ _trObs.observe(document.body,{childList:true,subtree:true});translateDOM(document.body);}
+const _alert=window.alert.bind(window),_confirm=window.confirm.bind(window);
+window.alert=m=>_alert(tr(String(m)));window.confirm=m=>_confirm(tr(String(m)));
 const lang=()=> (S&&S.settings.language)||'fa';
 const t=k=>T[lang()][k]||k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=> n===null||n===undefined||isNaN(n)?'—':(Math.round(n*100)/100).toLocaleString(lang()==='fa'?'fa-IR':'en-US');
+const fmt=n=> n===null||n===undefined||isNaN(n)?'—':(Math.round(n*100)/100).toLocaleString(lang()==='en'?'en-US':'fa-IR');
 async function api(method,path,body){const r=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'خطا');return d;}
 async function load(){S=await api('GET','/api/state');applySettings();render();}
-function applySettings(){document.body.dataset.theme=S.settings.theme;document.body.dataset.palette=S.settings.palette;document.documentElement.lang=lang();document.documentElement.dir=lang()==='fa'?'rtl':'ltr';document.getElementById('globalSearch').placeholder=t('search');document.getElementById('langBtn').textContent=lang()==='fa'?'EN':'فا';}
-function toast(msg){document.getElementById('toastRoot').innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(()=>document.getElementById('toastRoot').innerHTML='',2600);}
+function applySettings(){document.body.dataset.theme=S.settings.theme;document.body.dataset.palette=S.settings.palette;document.documentElement.lang=lang();document.documentElement.dir=lang()==='en'?'ltr':'rtl';document.getElementById('globalSearch').placeholder=t('search');document.getElementById('langBtn').textContent=lang()==='fa'?'EN':lang()==='en'?'کوردی':'فا';startTranslateObserver();}
+function toast(msg){document.getElementById('toastRoot').innerHTML='<div class="toast">'+esc(tr(msg))+'</div>';setTimeout(()=>document.getElementById('toastRoot').innerHTML='',2600);}
 const studentName=id=>{const s=S.students.find(x=>x.id===id);return s?s.firstName+' '+s.lastName:'—';};
 const className=id=>{const c=S.classes.find(x=>x.id===id);return c?c.name:'—';};
 const enrolledStudents=cid=>S.enrollments.filter(e=>e.classId===cid).map(e=>S.students.find(s=>s.id===e.studentId)).filter(Boolean);
@@ -236,7 +310,7 @@ function attendanceSummaryHTML(cid){
   return '<tr><td>'+esc(faDate(d))+' <span class="muted">('+esc(faDate(d,'gregory'))+')</span></td><td><span class="badge pos">'+fmt(c.present)+'</span></td><td><span class="badge neg">'+fmt(c.absent)+'</span></td><td><span class="badge">'+fmt(c.late)+'</span></td></tr>';}).join('')+'</table>';}
 function classAttendanceHTML(c,studs){
  const date=window._classAttDate||isoOf(new Date());
- return '<div class="card"><h3>✅ '+(lang()==='fa'?'حضور و غیاب':'Attendance')+'</h3>'+
+ return '<div class="card"><h3>✅ '+(lang()==='en'?'Attendance':'حضور و غیاب')+'</h3>'+
  '<div class="row"><input type="date" id="classAttDate" value="'+date+'" onchange="window._classAttDate=this.value;renderClassDetail(document.getElementById(\'view\'))">'+
  '<span class="muted">'+esc(faDate(date))+' · '+esc(faDate(date,'gregory'))+'</span></div>'+
  (studs.length?'<table style="margin-top:8px"><tr><th>دانش‌آموز</th><th>حاضر</th><th>غایب</th><th>تأخیر</th></tr>'+
@@ -325,7 +399,7 @@ function renderGradebook(el){
  const kind=window._gbKind||'monthly', month=window._gbMonth||MONTHS[0];
  el.innerHTML='<div class="card"><div class="row"><select id="gbClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(c.id===cid?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
  '<select id="gbKind">'+[['monthly','ماهانه'],['term1','ترم ۱'],['term2','ترم ۲'],['midterm','میان‌ترم'],['final','پایان‌ترم']].map(k=>'<option value="'+k[0]+'"'+(k[0]===kind?' selected':'')+'>'+k[1]+'</option>').join('')+'</select>'+
- (kind==='monthly'?'<select id="gbMonth">'+MONTHS.concat(['دوره سفارشی']).map(m=>'<option'+(m===month?' selected':'')+'>'+m+'</option>').join('')+'</select>':'')+
+ (kind==='monthly'?'<select id="gbMonth">'+MONTHS.concat(['دوره سفارشی']).map(m=>'<option value="'+m+'"'+(m===month?' selected':'')+'>'+m+'</option>').join('')+'</select>':'')+
  '<span class="muted">مقیاس: '+fmt(S.settings.scale)+'</span></div></div>';
  if(!cid){el.innerHTML+='<div class="card empty">اول یک کلاس بساز.</div>';return;}
  const studs=enrolledStudents(cid);
@@ -377,16 +451,16 @@ function monthCalendarHTML(){
  cells+=days.map(d=>{const iso=isoOf(d),p=calParts(d,cal),evs=evByDay[iso]||[];
   return '<button type="button" class="cal-cell'+(d.getDay()===5?' fri':'')+(iso===todayIso?' today':'')+'" onclick="eventForm(\''+iso+'\')" title="'+esc(faDate(iso))+' · '+esc(faDate(iso,'gregory'))+'"><span class="d">'+p.day.toLocaleString(greg?'en-US':'fa-IR')+'</span>'+
   evs.slice(0,2).map(e=>'<span class="cal-ev">'+esc(e.title)+'</span>').join('')+(evs.length>2?'<span class="cal-ev">+'+(evs.length-2).toLocaleString('fa-IR')+' رویداد دیگر</span>':'')+'</button>';}).join('');
- return '<div class="card"><h3 style="margin:0 0 12px">📅 '+(lang()==='fa'?'تقویم':'Calendar')+'</h3><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString(greg?'en-US':'fa-IR')+'</h3>'+
+ return '<div class="card"><h3 style="margin:0 0 12px">📅 '+(lang()==='en'?'Calendar':'تقویم')+'</h3><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString(greg?'en-US':'fa-IR')+'</h3>'+
  '<div class="seg"><button class="'+(!greg?'on':'')+'" onclick="calSetMode(\'jalali\')">شمسی</button><button class="'+(greg?'on':'')+'" onclick="calSetMode(\'gregorian\')">میلادی</button></div>'+
  '<button class="btn small secondary" onclick="calMove(-1)">ماه قبل</button><button class="btn small secondary" onclick="calToday()">امروز</button><button class="btn small secondary" onclick="calMove(1)">ماه بعد</button></div>'+
  '<div class="cal-grid">'+cells+'</div><p class="muted" style="margin:10px 2px 0">روی هر روز بزن تا برای همان روز رویداد ثبت کنی. امروز: '+esc(faDate(todayIso))+' · '+esc(faDate(todayIso,'gregory'))+'</p></div>';}
 function renderCalendar(el){
- el.innerHTML=monthCalendarHTML()+'<div class="grid2"><div class="card"><div class="row"><h3 style="flex:1">'+(lang()==='fa'?'رویدادها (امتحان، جلسه، مهلت)':'Events (exams, sessions, deadlines)')+'</h3><button class="btn small" onclick="eventForm()">+ رویداد</button></div>'+
+ el.innerHTML=monthCalendarHTML()+'<div class="grid2"><div class="card"><div class="row"><h3 style="flex:1">'+(lang()==='en'?'Events (exams, sessions, deadlines)':'رویدادها (امتحان، جلسه، مهلت)')+'</h3><button class="btn small" onclick="eventForm()">+ رویداد</button></div>'+
  (S.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>'<p><span class="icon-tile" style="width:30px;height:30px;flex-basis:30px;font-size:15px">📅</span> '+esc(e.title)+' <span class="muted">'+esc(faDate(e.date))+' ('+esc(faDate(e.date,'gregory'))+') · '+esc(className(e.classId))+'</span> <button class="btn small danger" onclick="confirmDelete(\'events\',\''+e.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
- '<div class="card"><div class="row"><h3 style="flex:1">📝 '+(lang()==='fa'?'تکلیف':'Homework')+'</h3><button class="btn small" onclick="assignmentForm()">+ تکلیف</button></div>'+
+ '<div class="card"><div class="row"><h3 style="flex:1">📝 '+(lang()==='en'?'Homework':'تکلیف')+'</h3><button class="btn small" onclick="assignmentForm()">+ تکلیف</button></div>'+
  (S.assignments.slice().reverse().map(a=>'<p>📝 '+esc(a.title)+' <span class="muted">'+esc(className(a.classId))+' · مهلت '+(a.dueDate?esc(faDate(a.dueDate)):'—')+'</span> <button class="btn small secondary" onclick="assignmentStatusForm(\''+a.id+'\')">وضعیت دانش‌آموزان</button> <button class="btn small danger" onclick="confirmDelete(\'assignments\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>'+
- '<div class="card"><h3>✅ '+(lang()==='fa'?'حضور و غیاب':'Attendance')+'</h3><div class="row"><select id="attClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(window._attClass===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<div class="card"><h3>✅ '+(lang()==='en'?'Attendance':'حضور و غیاب')+'</h3><div class="row"><select id="attClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(window._attClass===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
  '<input type="date" id="attDate" value="'+(window._attDate||new Date().toISOString().slice(0,10))+'"></div><div id="attList" style="margin-top:10px"></div><h4 style="margin:18px 0 6px">خلاصه حضور و غیاب هر تاریخ</h4><div id="attSummary"></div></div>';
  const drawAtt=()=>{const cid=document.getElementById('attClass').value,date=document.getElementById('attDate').value;window._attClass=cid;window._attDate=date;
   const studs=enrolledStudents(cid);
@@ -442,12 +516,12 @@ function renderReports(el){
  document.getElementById('repClass').onchange=e=>{window._repClass=e.target.value;renderReports(el);};
  document.getElementById('repStudent').onchange=e=>{window._repStudent=e.target.value;renderReports(el);};}
 function exportCSV(){const rows=reportRows(window._repType,window._repClass,window._repStudent);
- const head=['دانش‌آموز','کلاس','ماهانه','ترم۱','ترم۲','میانگین','نهایی','مثبت','منفی','خالص'];
+ const head=['دانش‌آموز','کلاس','ماهانه','ترم۱','ترم۲','میانگین','نهایی','مثبت','منفی','خالص'].map(tr);
  const csv='﻿'+head.join(',')+'\n'+rows.map(r=>[r.name,r.cls,r.monthly,r.term1,r.term2,r.average,r.final,r.pos,r.neg,r.net].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='myclass-report.csv';a.click();}
 function renderSettings(el){const s=S.settings;
  el.innerHTML='<div class="card"><h3>'+t('settings')+'</h3>'+
- '<label>زبان / Language</label><br><select id="setLang"><option value="fa"'+(s.language==='fa'?' selected':'')+'>فارسی</option><option value="en"'+(s.language==='en'?' selected':'')+'>English</option></select><br><br>'+
+ '<label>زبان / Language</label><br><select id="setLang"><option value="fa"'+(s.language==='fa'?' selected':'')+'>فارسی</option><option value="en"'+(s.language==='en'?' selected':'')+'>English</option><option value="ckb"'+(s.language==='ckb'?' selected':'')+'>کوردی سۆرانی</option></select><br><br>'+
  '<label>حالت</label><br><select id="setTheme"><option value="light"'+(s.theme==='light'?' selected':'')+'>روشن</option><option value="dark"'+(s.theme==='dark'?' selected':'')+'>تاریک</option></select><br><br>'+
  '<label>پالت رنگی</label><div class="palette-grid" id="setPalette">'+[['green','سفید/سبز/نارنجی',['#ffffff','#4da87a','#dda15e']],['pink','صورتی/بنفش/آبی',['#e8b7cf','#a893d1','#8aa8dd']],['gray','خاکستری/سفید/مشکی',['#b0b0b0','#ffffff','#555555']],['navy','سرمه‌ای/طلایی/خاکستری',['#41597f','#c2a95e','#aeb6c2']],['cream','کرمی/قهوه‌ای/شیری',['#f1e4d0','#9a7350','#fff8ec']]].map(p=>'<button type="button" class="palette-opt'+(s.palette===p[0]?' selected':'')+'" data-palette="'+p[0]+'" onclick="pickPalette(this)"><span class="swatches">'+p[2].map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+p[1]+'</button>').join('')+'</div><br>'+
  '<label>سال تحصیلی</label><br><input id="setYear" value="'+esc(s.academicYear||'')+'"><br><br>'+
@@ -468,7 +542,7 @@ async function downloadBackup(){const d=await api('GET','/api/backup');const a=d
  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='myclass-backup.json';a.click();}
 function restoreBackup(input){const f=input.files[0];if(!f)return;const r=new FileReader();
  r.onload=async()=>{try{await api('POST','/api/restore',JSON.parse(r.result));await load();toast('بازیابی شد ✓');}catch(e){alert('فایل پشتیبان معتبر نیست');}};r.readAsText(f);}
-document.getElementById('langBtn').onclick=async()=>{await api('PUT','/api/settings',{language:lang()==='fa'?'en':'fa'});await load();};
+document.getElementById('langBtn').onclick=async()=>{await api('PUT','/api/settings',{language:lang()==='fa'?'en':lang()==='en'?'ckb':'fa'});await load();};
 document.getElementById('themeBtn').onclick=async()=>{await api('PUT','/api/settings',{theme:S.settings.theme==='dark'?'light':'dark'});await load();};
 document.getElementById('globalSearch').addEventListener('input',e=>{const q=e.target.value.trim();const box=document.getElementById('searchResults');
  if(!q){box.hidden=true;return;}
