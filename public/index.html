@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f8f5;--card:rgba(255,255,255,.82);--text:#1d2b22;--muted:#6b7a70;--primary:#1d9e62;--accent:#f28c28;--border:#dce8df;--danger:#d64545;--shadow:0 8px 28px rgba(20,60,40,.08)}
-body[data-palette="pink"]{--bg:#fdf4f8;--primary:#d65a9e;--accent:#7c5cd6;--border:#f3dce9}
-body[data-palette="gray"]{--bg:#f3f3f3;--primary:#333;--accent:#8a8a8a;--border:#e2e2e2}
-body[data-palette="navy"]{--bg:#f2f4f9;--primary:#1e3a6e;--accent:#c9a227;--border:#dbe2ef}
-body[data-palette="cream"]{--bg:#faf6ef;--primary:#8a5a33;--accent:#d9b98a;--border:#eee2d0}
+:root{--bg:#f4f8f5;--card:rgba(255,255,255,.82);--text:#1d2b22;--muted:#6b7a70;--primary:#4da87a;--accent:#dda15e;--border:#dce8df;--danger:#c96a6a;--shadow:0 8px 28px rgba(20,60,40,.08)}
+body[data-palette="pink"]{--bg:#fdf4f8;--primary:#c97ba6;--accent:#8f7cc4;--border:#f3dce9}
+body[data-palette="gray"]{--bg:#f3f3f3;--primary:#555555;--accent:#a3a3a3;--border:#e2e2e2}
+body[data-palette="navy"]{--bg:#f2f4f9;--primary:#41597f;--accent:#c2a95e;--border:#dbe2ef}
+body[data-palette="cream"]{--bg:#faf6ef;--primary:#9a7350;--accent:#dec39c;--border:#eee2d0}
 body[data-theme="dark"]{--bg:#141a16;--card:rgba(30,38,33,.9);--text:#eef4ef;--muted:#a7b5ab;--border:#2e3a32;--shadow:0 8px 28px rgba(0,0,0,.35)}
 *{box-sizing:border-box}body{margin:0;font-family:Vazirmatn,Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
 [dir="ltr"] body,html[dir="ltr"] body{font-family:Inter,Vazirmatn,system-ui,sans-serif}
@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px 8px;border-bottom:1p
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{margin:2px 0}
 .muted{color:var(--muted)} .empty{text-align:center;padding:36px;color:var(--muted)}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--border);font-size:12px}
-.badge.pos{background:#d9f2e4;color:#146c43}.badge.neg{background:#fbe0e0;color:#a33}
+.badge.pos{background:#e3f0e8;color:#3d7a5c}.badge.neg{background:#f5e6e6;color:#a33}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modal{background:var(--bg);border-radius:20px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
 .modal label{display:block;margin:12px 0 4px;font-weight:600}.modal input,.modal select,.modal textarea{width:100%}
@@ -52,45 +52,68 @@ html[dir="rtl"] .toast{transform:translateX(-50%)}
 @media print{.sidebar,.bottomnav,.topbar,.no-print{display:none!important}.main{padding:0}}
 
 /* iOS 26 liquid glass */
-body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--primary) 22%,transparent),transparent 60%),radial-gradient(800px 480px at 0% 110%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
-.card,.sidebar,.bottomnav,.modal,.search-results{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,rgba(255,255,255,.30));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 36px rgba(20,60,40,.12),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25)}
+body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--primary) 13%,transparent),transparent 60%),radial-gradient(800px 480px at 0% 110%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+.card,.sidebar,.bottomnav,.modal,.search-results{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 45%,rgba(255,255,255,.30));backdrop-filter:blur(22px) saturate(125%);-webkit-backdrop-filter:blur(22px) saturate(125%);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 36px rgba(20,60,40,.12),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25)}
 body[data-theme="dark"] .card,body[data-theme="dark"] .sidebar,body[data-theme="dark"] .bottomnav,body[data-theme="dark"] .modal,body[data-theme="dark"] .search-results{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 45%,rgba(255,255,255,.09));border-color:rgba(255,255,255,.22);box-shadow:0 12px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.28)}
-.btn{border-radius:99px;box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s,box-shadow .15s}
+.btn{border-radius:99px;box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
-.btn.secondary{background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.22));backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 18px rgba(20,60,40,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.btn.secondary{background:linear-gradient(145deg,rgba(255,255,255,.6),rgba(255,255,255,.22));backdrop-filter:blur(16px) saturate(120%);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 18px rgba(20,60,40,.10),inset 0 1px 0 rgba(255,255,255,.9)}
 body[data-theme="dark"] .btn.secondary{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.25)}
 input,select,textarea{border-radius:14px;background:rgba(255,255,255,.5);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 3px rgba(20,60,40,.06)}
 body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
-.icon-tile{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:13px;font-size:19px;line-height:1;background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.25) 50%,color-mix(in srgb,var(--primary) 18%,transparent));backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 28%,transparent),0 0 14px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 0 #fff,inset 0 -6px 12px rgba(255,255,255,.25)}
-body[data-theme="dark"] .icon-tile{background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.07) 50%,color-mix(in srgb,var(--primary) 25%,transparent));border-color:rgba(255,255,255,.35);box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 16px color-mix(in srgb,var(--primary) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.icon-tile{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:13px;font-size:19px;line-height:1;background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.25) 50%,color-mix(in srgb,var(--primary) 12%,transparent));backdrop-filter:blur(14px) saturate(130%);-webkit-backdrop-filter:blur(14px) saturate(130%);border:1px solid rgba(255,255,255,.8);box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 16%,transparent),0 0 14px color-mix(in srgb,var(--primary) 13%,transparent),inset 0 1px 0 #fff,inset 0 -6px 12px rgba(255,255,255,.25)}
+body[data-theme="dark"] .icon-tile{background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.07) 50%,color-mix(in srgb,var(--primary) 15%,transparent));border-color:rgba(255,255,255,.35);box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 16px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
 .nav button{border-radius:16px;transition:background .15s,transform .15s}
 .nav button:hover{background:rgba(255,255,255,.35)} .nav button:active{transform:scale(.98)}
-.nav button.active{background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 85%,#fff),var(--primary));box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
+.nav button.active{background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 85%,#fff),var(--primary));box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 15%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
 .nav button.active .icon-tile{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.45));box-shadow:0 0 18px rgba(255,255,255,.55),inset 0 1px 0 #fff}
 .bottomnav{margin:10px;border-radius:26px;border:1px solid rgba(255,255,255,.65)}
 .bottomnav button .icon-tile{width:34px;height:34px;flex-basis:34px;font-size:17px;margin-bottom:2px}
-.bottomnav button.active .icon-tile{box-shadow:0 0 18px color-mix(in srgb,var(--primary) 55%,transparent),inset 0 1px 0 #fff}
-.stat .icon-tile{margin-bottom:8px}
+.bottomnav button.active .icon-tile{box-shadow:0 0 18px color-mix(in srgb,var(--primary) 32%,transparent),inset 0 1px 0 #fff}
+.stat .icon-tile{width:24px;height:24px;flex-basis:24px;border-radius:8px;font-size:13px;margin-bottom:6px;box-shadow:0 3px 8px color-mix(in srgb,var(--primary) 13%,transparent),inset 0 1px 0 #fff}
+.stat b{font-size:24px}
+.point-ctl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.point-ctl b{min-width:26px;text-align:center;font-size:15px}
+.point-btn{width:28px;height:28px;border-radius:99px;border:1px solid rgba(255,255,255,.75);cursor:pointer;font-weight:800;font-size:16px;line-height:1;color:#fff;backdrop-filter:blur(12px) saturate(125%);box-shadow:0 4px 12px rgba(20,60,40,.18),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .12s}
+.point-btn:active{transform:scale(.9)}
+.point-btn.plus{background:linear-gradient(145deg,#6fbf92,#4da87a)}
+.point-btn.minus{background:linear-gradient(145deg,#dd8f8f,#c96a6a)}
+.point-ctl.big .point-btn{width:38px;height:38px;font-size:20px}
+.point-ctl.big b{font-size:20px;min-width:36px}
 .badge{backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.6)}
 .modal-bg{background:rgba(10,25,18,.35);backdrop-filter:blur(8px)}
+/* true light mode everywhere */
+body[data-theme="light"]{color-scheme:light}
+body[data-theme="dark"]{color-scheme:dark}
+body[data-theme="light"] input,body[data-theme="light"] select,body[data-theme="light"] textarea{background:rgba(255,255,255,.85);color:#1d2b22;border-color:rgba(20,60,40,.18)}
+body[data-theme="light"] select option{background:#ffffff;color:#1d2b22}
+body[data-theme="dark"] select option{background:#1e2621;color:#eef4ef}
+.palette-grid{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.palette-opt{display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:16px;cursor:pointer;color:var(--text);font:inherit;font-weight:600;background:linear-gradient(145deg,rgba(255,255,255,.65),rgba(255,255,255,.25));backdrop-filter:blur(14px) saturate(120%);border:2px solid rgba(255,255,255,.7);box-shadow:0 5px 14px rgba(20,60,40,.10),inset 0 1px 0 #fff;transition:transform .12s,border-color .12s}
+body[data-theme="dark"] .palette-opt{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.25)}
+.palette-opt:active{transform:scale(.97)}
+.palette-opt.selected{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 26%,transparent),0 6px 16px rgba(20,60,40,.14),inset 0 1px 0 #fff}
+.swatches{display:inline-flex}
+.swatches i{width:19px;height:19px;border-radius:99px;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.18);margin-inline-start:-6px}
+.swatches i:first-child{margin-inline-start:0}
 /* calendar */
 .cal-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .cal-head h3{flex:1;margin:0;font-size:19px}
 .seg{display:inline-flex;padding:3px;border-radius:99px;background:rgba(255,255,255,.45);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff}
 body[data-theme="dark"] .seg{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
 .seg button{border:0;background:transparent;color:var(--muted);padding:6px 16px;border-radius:99px;cursor:pointer;font-weight:700}
-.seg button.on{background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 85%,#fff),var(--primary));color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
+.seg button.on{background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 85%,#fff),var(--primary));color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 15%,transparent),inset 0 1px 0 rgba(255,255,255,.6)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal-dow{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:4px 0}
 .cal-dow.fri{color:var(--danger)}
-.cal-cell{min-height:74px;border-radius:16px;padding:7px 8px;cursor:pointer;text-align:start;color:var(--text);font:inherit;background:linear-gradient(145deg,rgba(255,255,255,.5),rgba(255,255,255,.18));backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.85);transition:transform .12s,box-shadow .12s;overflow:hidden}
+.cal-cell{min-height:74px;border-radius:16px;padding:7px 8px;cursor:pointer;text-align:start;color:var(--text);font:inherit;background:linear-gradient(145deg,rgba(255,255,255,.5),rgba(255,255,255,.18));backdrop-filter:blur(14px) saturate(120%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.85);transition:transform .12s,box-shadow .12s;overflow:hidden}
 body[data-theme="dark"] .cal-cell{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.2)}
-.cal-cell:hover{transform:translateY(-2px);box-shadow:0 10px 22px color-mix(in srgb,var(--primary) 25%,transparent),inset 0 1px 0 #fff}
+.cal-cell:hover{transform:translateY(-2px);box-shadow:0 10px 22px color-mix(in srgb,var(--primary) 15%,transparent),inset 0 1px 0 #fff}
 .cal-cell .d{font-weight:800;font-size:16px}
 .cal-cell.fri .d{color:var(--danger)}
-.cal-cell.today{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 55%,transparent),0 0 20px color-mix(in srgb,var(--primary) 45%,transparent),inset 0 1px 0 #fff}
+.cal-cell.today{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 32%,transparent),0 0 20px color-mix(in srgb,var(--primary) 26%,transparent),inset 0 1px 0 #fff}
 .cal-cell.today .d{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:27px;border-radius:99px;background:var(--primary);color:#fff;padding:0 6px}
-.cal-ev{display:block;margin-top:4px;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 28%,transparent);border:1px solid rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-ev{display:block;margin-top:4px;font-size:11px;line-height:1.5;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){.cal-cell{min-height:56px;padding:5px;border-radius:12px}.cal-cell .d{font-size:14px}.cal-ev{font-size:10px;padding:1px 5px}}
 </style>
 </head>
@@ -109,8 +132,8 @@ body[data-theme="dark"] .cal-cell{background:linear-gradient(145deg,rgba(255,255
 <script>
 let S=null, view='dashboard', profileId=null, classDetailId=null;
 const MONTHS=['مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد'];
-const T={fa:{dashboard:'داشبورد',classes:'کلاس‌ها',students:'دانش‌آموزان',gradebook:'دفتر نمره',activities:'امتیازها',calendar:'تقویم و تکلیف',reports:'گزارش‌ها',settings:'تنظیمات',search:'جستجوی دانش‌آموز، کلاس، تلفن...',save:'ذخیره',cancel:'انصراف',del:'حذف',edit:'ویرایش',add:'افزودن',empty:'هنوز چیزی ثبت نشده است.'},
-en:{dashboard:'Dashboard',classes:'Classes',students:'Students',gradebook:'Gradebook',activities:'Points',calendar:'Calendar & Homework',reports:'Reports',settings:'Settings',search:'Search student, class, phone...',save:'Save',cancel:'Cancel',del:'Delete',edit:'Edit',add:'Add',empty:'Nothing recorded yet.'}};
+const T={fa:{dashboard:'داشبورد',classes:'کلاس‌ها',students:'دانش‌آموزان',gradebook:'دفتر نمره',calendar:'تقویم، تکلیف و حضور و غیاب',reports:'گزارش‌ها',settings:'تنظیمات',search:'جستجوی دانش‌آموز، کلاس، تلفن...',save:'ذخیره',cancel:'انصراف',del:'حذف',edit:'ویرایش',add:'افزودن',empty:'هنوز چیزی ثبت نشده است.'},
+en:{dashboard:'Dashboard',classes:'Classes',students:'Students',gradebook:'Gradebook',calendar:'Calendar, Homework & Attendance',reports:'Reports',settings:'Settings',search:'Search student, class, phone...',save:'Save',cancel:'Cancel',del:'Delete',edit:'Edit',add:'Add',empty:'Nothing recorded yet.'}};
 const lang=()=> (S&&S.settings.language)||'fa';
 const t=k=>T[lang()][k]||k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -131,6 +154,12 @@ function finalGrade(sid,cid){const gs=S.grades.filter(g=>g.studentId===sid&&g.cl
 function points(sid,cid){const a=S.activities.filter(x=>x.studentId===sid&&(!cid||x.classId===cid));
  const pos=a.filter(x=>x.kind==='positive').reduce((s,x)=>s+x.points,0);const neg=a.filter(x=>x.kind==='negative').reduce((s,x)=>s+x.points,0);
  return {pos,neg,net:pos-neg};}
+function pointCtl(sid,cid,big){const net=points(sid,cid||undefined).net;
+ return '<span class="point-ctl'+(big?' big':'')+'"><button type="button" class="point-btn plus" title="مثبت" onclick="addPoint(\''+sid+'\',1,'+(cid?"'"+cid+"'":'null')+')">+</button><b>'+fmt(net)+'</b><button type="button" class="point-btn minus" title="منفی" onclick="addPoint(\''+sid+'\',-1,'+(cid?"'"+cid+"'":'null')+')">−</button></span>';}
+async function addPoint(sid,delta,cid){
+ if(!cid){const e=S.enrollments.find(x=>x.studentId===sid);cid=e?e.classId:'';}
+ await api('POST','/api/activities',{studentId:sid,classId:cid,kind:delta>0?'positive':'negative',points:1,typeName:delta>0?'مثبت':'منفی',note:'',date:new Date().toISOString().slice(0,10)});
+ await load();toast(delta>0?'یک مثبت ثبت شد ✓':'یک منفی ثبت شد ✓');}
 function barChart(data){ // [{label,value}]
  const vals=data.map(d=>d.value).filter(v=>v!==null);if(!vals.length)return '<div class="empty">'+t('empty')+'</div>';
  const max=Math.max(...vals,S.settings.scale||20);
@@ -153,7 +182,7 @@ function modal(title,fields,onSave,values){
   try{await onSave(out);closeModal();await load();toast('ذخیره شد ✓');}catch(err){alert(err.message);}};}
 function closeModal(){document.getElementById('modalRoot').innerHTML='';}
 async function confirmDelete(col,id){if(!confirm('مطمئنی؟ حذف می‌شود و قابل برگشت نیست.'))return;await api('DELETE','/api/'+col+'/'+id);await load();toast('حذف شد');}
-const NAV=[['dashboard','🏠'],['classes','🏫'],['students','🎓'],['gradebook','📒'],['activities','⭐'],['calendar','📅'],['reports','📊'],['settings','⚙️']];
+const NAV=[['dashboard','🏠'],['classes','🏫'],['students','🎓'],['gradebook','📒'],['calendar','📅'],['reports','📊'],['settings','⚙️']];
 function renderNav(){const html=NAV.map(n=>'<button class="'+(view===n[0]?'active':'')+'" onclick="go(\''+n[0]+'\')"><span class="icon-tile">'+n[1]+'</span> '+t(n[0])+'</button>').join('');
  document.getElementById('nav').innerHTML=html;
  document.getElementById('bottomnav').innerHTML=NAV.slice(0,5).concat([['reports','📊'],['settings','⚙️']]).map(n=>'<button class="'+(view===n[0]?'active':'')+'" onclick="go(\''+n[0]+'\')"><span class="icon-tile">'+n[1]+'</span><br>'+t(n[0])+'</button>').join('');}
@@ -162,11 +191,11 @@ function render(){renderNav();document.getElementById('title').textContent=profi
  const el=document.getElementById('view');
  if(profileId)return renderProfile(el);
  if(classDetailId)return renderClassDetail(el);
- ({dashboard:renderDashboard,classes:renderClasses,students:renderStudents,gradebook:renderGradebook,activities:renderActivities,calendar:renderCalendar,reports:renderReports,settings:renderSettings}[view])(el);}
+ ({dashboard:renderDashboard,classes:renderClasses,students:renderStudents,gradebook:renderGradebook,calendar:renderCalendar,reports:renderReports,settings:renderSettings}[view])(el);}
 function renderDashboard(el){
  const active=S.classes.filter(c=>c.status!=='archived');
  const allAvg=avgOf(S.grades);
- const pos=S.activities.filter(a=>a.kind==='positive').length, neg=S.activities.filter(a=>a.kind==='negative').length;
+ const netPoints=S.activities.reduce((sum,a)=>sum+(a.kind==='positive'?a.points:-a.points),0);
  const monthly=MONTHS.map(m=>({label:m,value:avgOf(S.grades.filter(g=>g.kind==='monthly'&&g.month===m))}));
  const classComp=active.map(c=>({label:c.name,value:avgOf(S.grades.filter(g=>g.classId===c.id))}));
  const scale=S.settings.scale||20, bands=[0,1,2,3].map(i=>({label:fmt(i*scale/4)+'-'+fmt((i+1)*scale/4),value:recorded(S.grades).filter(g=>g.value>=i*scale/4&&g.value<(i+1)*scale/4||(i===3&&g.value===scale)).length}));
@@ -176,13 +205,13 @@ function renderDashboard(el){
  const upcoming=S.events.filter(e=>e.date>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
  el.innerHTML='<div class="row no-print"><button class="btn" onclick="classForm()">+ کلاس جدید</button><button class="btn accent" onclick="studentForm()">+ دانش‌آموز</button><button class="btn secondary" onclick="go(\'gradebook\')">ثبت نمره</button></div>'+
  '<div class="grid" style="margin-top:14px">'+
- [['🏫','کلاس فعال',active.length],['🎓','دانش‌آموز',S.students.length],['📈','میانگین کلی',fmt(allAvg)],['⭐','فعالیت مثبت',pos],['⚠️','فعالیت منفی',neg],['🔍','نیازمند بررسی',needs.length],['🌱','در حال پیشرفت',improving.filter(x=>x.d>0).length]].map(x=>'<div class="card stat"><span class="icon-tile">'+x[0]+'</span><b>'+x[2]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'+
+ [['🏫','کلاس فعال',active.length],['🎓','دانش‌آموز',S.students.length],['📈','میانگین کلی',fmt(allAvg)],['⭐','مجموع امتیازها',fmt(netPoints)],['🔍','نیازمند بررسی',needs.length],['🌱','در حال پیشرفت',improving.filter(x=>x.d>0).length]].map(x=>'<div class="card stat"><span class="icon-tile">'+x[0]+'</span><b>'+x[2]+'</b><span>'+x[1]+'</span></div>').join('')+'</div>'+
  '<div class="grid2"><div class="card"><h3>روند میانگین ماهانه</h3>'+lineChart(monthly)+'</div>'+
  '<div class="card"><h3>مقایسه کلاس‌ها</h3>'+barChart(classComp)+'</div>'+
  '<div class="card"><h3>توزیع نمره‌ها</h3>'+barChart(bands)+'</div>'+
  '<div class="card"><h3>یادآوری‌های پیش رو</h3>'+(upcoming.length?upcoming.map(e=>'<p><span class="icon-tile" style="width:30px;height:30px;flex-basis:30px;font-size:15px">📅</span> '+esc(e.title)+' <span class="muted">'+esc(faDate(e.date))+' · '+esc(className(e.classId))+'</span></p>').join(''):'<div class="empty">'+t('empty')+'</div>')+'</div>'+
  '<div class="card"><h3>بیشترین پیشرفت</h3>'+(improving.slice(0,5).map(x=>'<p>'+esc(x.s.firstName+' '+x.s.lastName)+' <span class="badge '+(x.d>=0?'pos':'neg')+'">'+fmt(x.d)+'</span></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
- '<div class="card"><h3>فعالیت‌های اخیر</h3>'+(S.activities.slice(-6).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+'</p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>';
+ '<div class="card"><h3>امتیازهای اخیر</h3>'+(S.activities.slice(-6).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+'</p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>';
 }
 function classForm(c){modal(c?'ویرایش کلاس':'کلاس جدید',[
  {name:'name',label:'نام کلاس',required:1},{name:'subject',label:'درس'},{name:'gradeLevel',label:'پایه'},
@@ -199,8 +228,8 @@ function renderClassDetail(el){const c=S.classes.find(x=>x.id===classDetailId);i
  const monthly=MONTHS.map(m=>({label:m,value:avgOf(S.grades.filter(g=>g.classId===c.id&&g.kind==='monthly'&&g.month===m))}));
  el.innerHTML='<button class="btn secondary small" onclick="go(\'classes\')">← برگشت</button><div class="card" style="margin-top:12px"><h3>'+esc(c.name)+'</h3><p class="muted">'+esc(c.subject||'')+' · '+esc(c.gradeLevel||'')+'</p><p>دانش‌آموز: '+studs.length+' · میانگین کلاس: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id)))+' · ترم ۱: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id&&(g.kind==='term1'||g.kind==='midterm'))))+' · ترم ۲: '+fmt(avgOf(S.grades.filter(g=>g.classId===c.id&&(g.kind==='term2'||g.kind==='final'))))+'</p>'+lineChart(monthly)+'</div>'+
  '<div class="card"><div class="row"><h3 style="flex:1">دانش‌آموزان</h3><button class="btn small" onclick="enrollForm(\''+c.id+'\')">+ افزودن دانش‌آموز</button></div>'+
- (studs.length?'<table><tr><th>نام</th><th>میانگین</th><th>نهایی</th><th>امتیاز خالص</th><th></th></tr>'+studs.map(s=>'<tr><td><a href="#" onclick="openProfile(\''+s.id+'\');return false">'+esc(s.firstName+' '+s.lastName)+'</a></td><td>'+fmt(avgOf(S.grades.filter(g=>g.studentId===s.id&&g.classId===c.id)))+'</td><td>'+fmt(finalGrade(s.id,c.id))+'</td><td>'+fmt(points(s.id,c.id).net)+'</td><td><button class="btn small danger" onclick="unenroll(\''+s.id+'\',\''+c.id+'\')">حذف از کلاس</button></td></tr>').join('')+'</table>':'<div class="empty">'+t('empty')+'</div>')+'</div>'+
- '<div class="card"><h3>فعالیت‌ها</h3>'+(S.activities.filter(a=>a.classId===c.id).slice(-10).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+' <span class="muted">'+esc(a.date||'')+'</span></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>';}
+ (studs.length?'<table><tr><th>نام</th><th>میانگین</th><th>نهایی</th><th>امتیاز خالص</th><th></th></tr>'+studs.map(s=>'<tr><td><a href="#" onclick="openProfile(\''+s.id+'\');return false">'+esc(s.firstName+' '+s.lastName)+'</a></td><td>'+fmt(avgOf(S.grades.filter(g=>g.studentId===s.id&&g.classId===c.id)))+'</td><td>'+fmt(finalGrade(s.id,c.id))+'</td><td>'+pointCtl(s.id,c.id)+'</td><td><button class="btn small danger" onclick="unenroll(\''+s.id+'\',\''+c.id+'\')">حذف از کلاس</button></td></tr>').join('')+'</table>':'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><h3>سابقه امتیازها</h3>'+(S.activities.filter(a=>a.classId===c.id).slice(-10).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+' <span class="muted">'+esc(a.date||'')+'</span></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>';}
 async function unenroll(sid,cid){if(!confirm('از این کلاس حذف شود؟'))return;const e=S.enrollments.find(x=>x.studentId===sid&&x.classId===cid);if(e)await api('DELETE','/api/enrollments/'+e.id);await load();}
 function enrollForm(cid){const avail=S.students.filter(s=>!S.enrollments.some(e=>e.studentId===s.id&&e.classId===cid));
  modal('افزودن دانش‌آموز به کلاس',[{name:'studentId',label:'دانش‌آموز موجود',type:'select',options:avail.map(s=>({value:s.id,label:s.firstName+' '+s.lastName}))},
@@ -219,7 +248,7 @@ function renderStudents(el){
  let list=S.students.filter(s=>!window._sfc||S.enrollments.some(e=>e.studentId===s.id&&e.classId===window._sfc));
  if(window._sfs==='avg')list=list.sort((a,b)=>(avgOf(S.grades.filter(g=>g.studentId===b.id))||0)-(avgOf(S.grades.filter(g=>g.studentId===a.id))||0));
  else list=list.sort((a,b)=>(a.firstName+a.lastName).localeCompare(b.firstName+b.lastName,'fa'));
- el.innerHTML+='<div class="card">'+(list.length?'<table><tr><th>نام</th><th>تلفن</th><th>کلاس‌ها</th><th>میانگین</th><th>امتیاز</th><th></th></tr>'+list.map(s=>'<tr><td><a href="#" onclick="openProfile(\''+s.id+'\');return false">'+esc(s.firstName+' '+s.lastName)+'</a>'+(s.active===false?' <span class="badge">غیرفعال</span>':'')+'</td><td>'+esc(s.phone||'—')+'</td><td>'+S.enrollments.filter(e=>e.studentId===s.id).map(e=>esc(className(e.classId))).join('، ')+'</td><td>'+fmt(avgOf(S.grades.filter(g=>g.studentId===s.id)))+'</td><td>'+fmt(points(s.id).net)+'</td><td><button class="btn small secondary" onclick=\'studentForm('+JSON.stringify(s).replace(/'/g,"\\'")+')\'>'+t('edit')+'</button> <button class="btn small danger" onclick="confirmDelete(\'students\',\''+s.id+'\')">'+t('del')+'</button></td></tr>').join('')+'</table>':'<div class="empty">هنوز دانش‌آموزی ثبت نشده.</div>')+'</div>';
+ el.innerHTML+='<div class="card">'+(list.length?'<table><tr><th>نام</th><th>تلفن</th><th>کلاس‌ها</th><th>میانگین</th><th>امتیاز</th><th></th></tr>'+list.map(s=>'<tr><td><a href="#" onclick="openProfile(\''+s.id+'\');return false">'+esc(s.firstName+' '+s.lastName)+'</a>'+(s.active===false?' <span class="badge">غیرفعال</span>':'')+'</td><td>'+esc(s.phone||'—')+'</td><td>'+S.enrollments.filter(e=>e.studentId===s.id).map(e=>esc(className(e.classId))).join('، ')+'</td><td>'+fmt(avgOf(S.grades.filter(g=>g.studentId===s.id)))+'</td><td>'+pointCtl(s.id)+'</td><td><button class="btn small secondary" onclick=\'studentForm('+JSON.stringify(s).replace(/'/g,"\\'")+')\'>'+t('edit')+'</button> <button class="btn small danger" onclick="confirmDelete(\'students\',\''+s.id+'\')">'+t('del')+'</button></td></tr>').join('')+'</table>':'<div class="empty">هنوز دانش‌آموزی ثبت نشده.</div>')+'</div>';
  document.getElementById('sfClass').onchange=e=>{window._sfc=e.target.value;renderStudents(el);};
  document.getElementById('sfSort').onchange=e=>{window._sfs=e.target.value;renderStudents(el);};}
 function openProfile(id){profileId=id;classDetailId=null;render();}
@@ -228,10 +257,10 @@ function renderProfile(el){const s=S.students.find(x=>x.id===profileId);if(!s)re
  const monthly=MONTHS.map(m=>({label:m,value:avgOf(gs.filter(g=>g.kind==='monthly'&&g.month===m))}));
  el.innerHTML='<button class="btn secondary small" onclick="go(\'students\')">← برگشت</button>'+
  '<div class="card" style="margin-top:12px"><h3>'+esc(s.firstName+' '+s.lastName)+'</h3><p class="muted">تلفن: '+esc(s.phone||'—')+' · کد: '+esc(s.code||'—')+' · تولد: '+esc(s.birthDate||'—')+'</p><p>'+esc(s.notes||'')+'</p>'+
- '<div class="grid">'+[['میانگین',fmt(avgOf(gs))],['بالاترین',fmt(rec.length?Math.max(...rec.map(g=>g.value)):null)],['پایین‌ترین',fmt(rec.length?Math.min(...rec.map(g=>g.value)):null)],['امتیاز مثبت',fmt(p.pos)],['امتیاز منفی',fmt(p.neg)],['خالص',fmt(p.net)]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>'+lineChart(monthly)+'</div>'+
+ '<p class="row"><span><b>امتیاز:</b></span> '+pointCtl(s.id,null,true)+'<span class="muted">با + و − مستقیم مثبت یا منفی بده</span></p><div class="grid">'+[['میانگین',fmt(avgOf(gs))],['بالاترین',fmt(rec.length?Math.max(...rec.map(g=>g.value)):null)],['پایین‌ترین',fmt(rec.length?Math.min(...rec.map(g=>g.value)):null)],['امتیاز مثبت',fmt(p.pos)],['امتیاز منفی',fmt(p.neg)],['خالص',fmt(p.net)]].map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>'+lineChart(monthly)+'</div>'+
  '<div class="grid2"><div class="card"><h3>کلاس‌ها و نمره نهایی</h3>'+S.enrollments.filter(e=>e.studentId===s.id).map(e=>'<p>'+esc(className(e.classId))+' · میانگین '+fmt(avgOf(gs.filter(g=>g.classId===e.classId)))+' · نهایی '+fmt(finalGrade(s.id,e.classId))+'</p>').join('')+'</div>'+
  '<div class="card"><h3>نمره‌ها</h3>'+(gs.length?'<table><tr><th>کلاس</th><th>نوع</th><th>نمره</th><th></th></tr>'+gs.slice().reverse().map(g=>'<tr><td>'+esc(className(g.classId))+'</td><td>'+esc(g.kind==='monthly'?g.month:g.kind)+'</td><td>'+(g.status==='absent'?'غایب':fmt(g.value))+'</td><td><button class="btn small danger" onclick="confirmDelete(\'grades\',\''+g.id+'\')">حذف</button></td></tr>').join('')+'</table>':'<div class="empty">'+t('empty')+'</div>')+'</div>'+
- '<div class="card"><h3>فعالیت‌ها</h3>'+(S.activities.filter(a=>a.studentId===s.id).slice().reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(a.typeName||'')+' <span class="muted">'+esc(a.date||'')+' '+esc(a.note||'')+'</span> <button class="btn small danger" onclick="confirmDelete(\'activities\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
+ '<div class="card"><h3>سابقه امتیازها</h3>'+(S.activities.filter(a=>a.studentId===s.id).slice().reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(a.typeName||'')+' <span class="muted">'+esc(a.date||'')+' '+esc(a.note||'')+'</span> <button class="btn small danger" onclick="confirmDelete(\'activities\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
  '<div class="card"><div class="row"><h3 style="flex:1">یادداشت‌های خصوصی</h3><button class="btn small" onclick="noteForm(\''+s.id+'\')">+ یادداشت</button></div>'+
  (S.notes.filter(n=>n.studentId===s.id).slice().reverse().map(n=>'<p>'+esc(n.text)+' <span class="muted">'+esc(n.date||'')+'</span> <button class="btn small danger" onclick="confirmDelete(\'notes\',\''+n.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>';}
 function noteForm(sid){modal('یادداشت جدید',[{name:'text',label:'متن',type:'textarea',required:1},{name:'date',label:'تاریخ',type:'date',value:new Date().toISOString().slice(0,10)}],
@@ -264,22 +293,6 @@ async function bulkGrades(){const studs=enrolledStudents(window._gbClass);let n=
   if(num<0||num>S.settings.scale)return alert('نمره '+s.firstName+' خارج از مقیاس است');
   await api('POST','/api/grades',{studentId:s.id,classId:window._gbClass,kind:window._gbKind||'monthly',month:window._gbMonth||MONTHS[0],value:num,note:document.getElementById('gn-'+s.id).value,date:new Date().toISOString().slice(0,10),status:'recorded'});n++;}}
  await load();toast(n+' نمره ثبت شد ✓');}
-function renderActivities(el){
- el.innerHTML='<div class="row"><button class="btn" onclick="activityForm()">+ ثبت امتیاز</button><button class="btn secondary" onclick="activityTypeForm()">+ نوع فعالیت جدید</button></div><div style="height:12px"></div>'+
- '<div class="grid2"><div class="card"><h3>انواع فعالیت</h3>'+S.activityTypes.map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(a.name)+' <button class="btn small danger" onclick="confirmDelete(\'activityTypes\',\''+a.id+'\')">حذف</button></p>').join('')+'</div>'+
- '<div class="card"><h3>ثبت‌های اخیر</h3>'+(S.activities.slice(-20).reverse().map(a=>'<p><span class="badge '+(a.kind==='positive'?'pos':'neg')+'">'+(a.kind==='positive'?'+':'−')+fmt(a.points)+'</span> '+esc(studentName(a.studentId))+' · '+esc(a.typeName||'')+' <span class="muted">'+esc(className(a.classId))+' '+esc(a.date||'')+'</span> <button class="btn small danger" onclick="confirmDelete(\'activities\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>';}
-function activityTypeForm(){modal('نوع فعالیت جدید',[{name:'name',label:'نام',required:1},
- {name:'kind',label:'نوع',type:'select',options:[{value:'positive',label:'مثبت'},{value:'negative',label:'منفی'}]},
- {name:'points',label:'امتیاز',type:'number',value:1},{name:'description',label:'توضیحات',type:'textarea'}],
- async v=>{await api('POST','/api/activityTypes',v);});}
-function activityForm(){modal('ثبت امتیاز',[
- {name:'classId',label:'کلاس',type:'select',options:S.classes.map(c=>({value:c.id,label:c.name}))},
- {name:'studentId',label:'دانش‌آموز',type:'select',options:S.students.map(s=>({value:s.id,label:s.firstName+' '+s.lastName}))},
- {name:'typeId',label:'فعالیت',type:'select',options:S.activityTypes.map(a=>({value:a.id,label:(a.kind==='positive'?'+':'−')+a.points+' '+a.name}))},
- {name:'note',label:'یادداشت'},{name:'date',label:'تاریخ',type:'date',value:new Date().toISOString().slice(0,10)}],
- async v=>{const tp=S.activityTypes.find(a=>a.id===v.typeId);if(!tp)throw new Error('نوع فعالیت انتخاب نشده');
-  await api('POST','/api/activities',{classId:v.classId,studentId:v.studentId,typeId:v.typeId,typeName:tp.name,kind:tp.kind,points:tp.points,note:v.note,date:v.date});});}
-
 const J_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const H_MONTHS=['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -309,16 +322,16 @@ function monthCalendarHTML(){
  cells+=days.map(d=>{const iso=isoOf(d),p=calParts(d,cal),evs=evByDay[iso]||[];
   return '<button type="button" class="cal-cell'+(d.getDay()===5?' fri':'')+(iso===todayIso?' today':'')+'" onclick="eventForm(\''+iso+'\')" title="'+esc(faDate(iso))+' · '+esc(faDate(iso,'islamic'))+'"><span class="d">'+p.day.toLocaleString('fa-IR')+'</span>'+
   evs.slice(0,2).map(e=>'<span class="cal-ev">'+esc(e.title)+'</span>').join('')+(evs.length>2?'<span class="cal-ev">+'+(evs.length-2).toLocaleString('fa-IR')+' رویداد دیگر</span>':'')+'</button>';}).join('');
- return '<div class="card"><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString('fa-IR')+'</h3>'+
+ return '<div class="card"><h3 style="margin:0 0 12px">📅 '+(lang()==='fa'?'تقویم':'Calendar')+'</h3><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString('fa-IR')+'</h3>'+
  '<div class="seg"><button class="'+(!hijri?'on':'')+'" onclick="calSetMode(\'jalali\')">شمسی</button><button class="'+(hijri?'on':'')+'" onclick="calSetMode(\'hijri\')">قمری</button></div>'+
  '<button class="btn small secondary" onclick="calMove(-1)">ماه قبل</button><button class="btn small secondary" onclick="calToday()">امروز</button><button class="btn small secondary" onclick="calMove(1)">ماه بعد</button></div>'+
  '<div class="cal-grid">'+cells+'</div><p class="muted" style="margin:10px 2px 0">روی هر روز بزن تا برای همان روز رویداد ثبت کنی. امروز: '+esc(faDate(todayIso))+' · '+esc(faDate(todayIso,'islamic'))+'</p></div>';}
 function renderCalendar(el){
- el.innerHTML=monthCalendarHTML()+'<div class="grid2"><div class="card"><div class="row"><h3 style="flex:1">رویدادها (امتحان، جلسه، مهلت)</h3><button class="btn small" onclick="eventForm()">+ رویداد</button></div>'+
+ el.innerHTML=monthCalendarHTML()+'<div class="grid2"><div class="card"><div class="row"><h3 style="flex:1">'+(lang()==='fa'?'رویدادها (امتحان، جلسه، مهلت)':'Events (exams, sessions, deadlines)')+'</h3><button class="btn small" onclick="eventForm()">+ رویداد</button></div>'+
  (S.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>'<p><span class="icon-tile" style="width:30px;height:30px;flex-basis:30px;font-size:15px">📅</span> '+esc(e.title)+' <span class="muted">'+esc(faDate(e.date))+' ('+esc(faDate(e.date,'islamic'))+') · '+esc(className(e.classId))+'</span> <button class="btn small danger" onclick="confirmDelete(\'events\',\''+e.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div>'+
- '<div class="card"><div class="row"><h3 style="flex:1">تکلیف‌ها</h3><button class="btn small" onclick="assignmentForm()">+ تکلیف</button></div>'+
+ '<div class="card"><div class="row"><h3 style="flex:1">📝 '+(lang()==='fa'?'تکلیف':'Homework')+'</h3><button class="btn small" onclick="assignmentForm()">+ تکلیف</button></div>'+
  (S.assignments.slice().reverse().map(a=>'<p>📝 '+esc(a.title)+' <span class="muted">'+esc(className(a.classId))+' · مهلت '+(a.dueDate?esc(faDate(a.dueDate)):'—')+'</span> <button class="btn small secondary" onclick="assignmentStatusForm(\''+a.id+'\')">وضعیت دانش‌آموزان</button> <button class="btn small danger" onclick="confirmDelete(\'assignments\',\''+a.id+'\')">حذف</button></p>').join('')||'<div class="empty">'+t('empty')+'</div>')+'</div></div>'+
- '<div class="card"><h3>حضور و غیاب</h3><div class="row"><select id="attClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(window._attClass===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<div class="card"><h3>✅ '+(lang()==='fa'?'حضور و غیاب':'Attendance')+'</h3><div class="row"><select id="attClass">'+S.classes.map(c=>'<option value="'+c.id+'"'+(window._attClass===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
  '<input type="date" id="attDate" value="'+(window._attDate||new Date().toISOString().slice(0,10))+'"></div><div id="attList" style="margin-top:10px"></div></div>';
  const drawAtt=()=>{const cid=document.getElementById('attClass').value,date=document.getElementById('attDate').value;window._attClass=cid;window._attDate=date;
   const studs=enrolledStudents(cid);
@@ -361,7 +374,7 @@ function reportRows(type,cid,sid){
    final:cid?finalGrade(s.id,cid):null,pos:p.pos,neg:p.neg,net:p.net};});}
 function renderReports(el){
  const type=window._repType||'class',cid=window._repClass||'',sid=window._repStudent||'';
- el.innerHTML='<div class="card no-print"><div class="row"><select id="repType">'+[['reportcard','کارنامه'],['monthly','گزارش ماهانه'],['term1','ترم ۱'],['term2','ترم ۲'],['yearly','سالانه'],['class','کلاسی'],['points','امتیازها']].map(o=>'<option value="'+o[0]+'"'+(o[0]===type?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+
+ el.innerHTML='<div class="card no-print"><div class="row"><select id="repType">'+[['reportcard','کارنامه'],['monthly','گزارش ماهانه'],['term1','ترم ۱'],['term2','ترم ۲'],['yearly','سالانه'],['class','کلاسی']].map(o=>'<option value="'+o[0]+'"'+(o[0]===type?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+
  '<select id="repClass"><option value="">همه کلاس‌ها</option>'+S.classes.map(c=>'<option value="'+c.id+'"'+(c.id===cid?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
  '<select id="repStudent"><option value="">همه دانش‌آموزان</option>'+S.students.map(s=>'<option value="'+s.id+'"'+(s.id===sid?' selected':'')+'>'+esc(s.firstName+' '+s.lastName)+'</option>').join('')+'</select>'+
  '<button class="btn" onclick="window.print()">چاپ / PDF</button><button class="btn accent" onclick="exportCSV()">خروجی اکسل (CSV)</button></div></div><div id="repOut"></div>';
@@ -380,7 +393,7 @@ function renderSettings(el){const s=S.settings;
  el.innerHTML='<div class="card"><h3>'+t('settings')+'</h3>'+
  '<label>زبان / Language</label><br><select id="setLang"><option value="fa"'+(s.language==='fa'?' selected':'')+'>فارسی</option><option value="en"'+(s.language==='en'?' selected':'')+'>English</option></select><br><br>'+
  '<label>حالت</label><br><select id="setTheme"><option value="light"'+(s.theme==='light'?' selected':'')+'>روشن</option><option value="dark"'+(s.theme==='dark'?' selected':'')+'>تاریک</option></select><br><br>'+
- '<label>پالت رنگی</label><br><select id="setPalette">'+[['green','سفید/سبز/نارنجی'],['pink','صورتی/بنفش/آبی'],['gray','خاکستری/سفید/مشکی'],['navy','سرمه‌ای/طلایی/خاکستری'],['cream','کرمی/قهوه‌ای/شیری']].map(p=>'<option value="'+p[0]+'"'+(s.palette===p[0]?' selected':'')+'>'+p[1]+'</option>').join('')+'</select><br><br>'+
+ '<label>پالت رنگی</label><div class="palette-grid" id="setPalette">'+[['green','سفید/سبز/نارنجی',['#ffffff','#4da87a','#dda15e']],['pink','صورتی/بنفش/آبی',['#e8b7cf','#a893d1','#8aa8dd']],['gray','خاکستری/سفید/مشکی',['#b0b0b0','#ffffff','#555555']],['navy','سرمه‌ای/طلایی/خاکستری',['#41597f','#c2a95e','#aeb6c2']],['cream','کرمی/قهوه‌ای/شیری',['#f1e4d0','#9a7350','#fff8ec']]].map(p=>'<button type="button" class="palette-opt'+(s.palette===p[0]?' selected':'')+'" data-palette="'+p[0]+'" onclick="pickPalette(this)"><span class="swatches">'+p[2].map(c=>'<i style="background:'+c+'"></i>').join('')+'</span>'+p[1]+'</button>').join('')+'</div><br>'+
  '<label>سال تحصیلی</label><br><input id="setYear" value="'+esc(s.academicYear||'')+'"><br><br>'+
  '<label>مقیاس نمره</label><br><input id="setScale" type="number" value="'+s.scale+'"><br><br>'+
  '<h4>وزن نمره نهایی (جمع باید ۱۰۰ باشد)</h4><div class="row"><label>مستمر <input id="wCont" type="number" style="width:80px" value="'+s.weights.continuous+'"></label>'+
@@ -390,9 +403,10 @@ function renderSettings(el){const s=S.settings;
  '<div class="card"><h3>پشتیبان‌گیری</h3><div class="row"><button class="btn secondary" onclick="downloadBackup()">دانلود پشتیبان</button>'+
  '<label class="btn secondary" style="cursor:pointer">بازیابی پشتیبان<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div>'+
  '<p class="muted">روی Render رایگان، دیسک موقتی است؛ هر چند وقت یک بار پشتیبان دانلود کن.</p></div>';}
+function pickPalette(btn){document.querySelectorAll('.palette-opt').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
 async function saveSettings(){const w={continuous:Number(document.getElementById('wCont').value),term1:Number(document.getElementById('wT1').value),term2:Number(document.getElementById('wT2').value)};
  if(w.continuous+w.term1+w.term2!==100)return alert('جمع وزن‌ها باید ۱۰۰ باشد');
- await api('PUT','/api/settings',{language:document.getElementById('setLang').value,theme:document.getElementById('setTheme').value,palette:document.getElementById('setPalette').value,academicYear:document.getElementById('setYear').value,scale:Number(document.getElementById('setScale').value),weights:w});
+ await api('PUT','/api/settings',{language:document.getElementById('setLang').value,theme:document.getElementById('setTheme').value,palette:(document.querySelector('.palette-opt.selected')||{}).dataset?.palette||S.settings.palette,academicYear:document.getElementById('setYear').value,scale:Number(document.getElementById('setScale').value),weights:w});
  await load();toast('ذخیره شد ✓');}
 async function downloadBackup(){const d=await api('GET','/api/backup');const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='myclass-backup.json';a.click();}
