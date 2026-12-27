@@ -553,6 +553,8 @@ async function bulkGrades(){const studs=enrolledStudents(window._gbClass);let n=
  await load();toast(n+' نمره ثبت شد ✓');}
 const J_MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const G_MONTHS=['ژانویه','فوریه','مارس','آوریل','مه','ژوئن','ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'];
+const G_MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const G_DOW_EN=['Sat','Sun','Mon','Tue','Wed','Thu','Fri']; // Saturday-first, matching the grid offset
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseISO=iso=>{const[a,b,c]=iso.split('-').map(Number);return new Date(a,b-1,c);};
 function calParts(date,cal){const p=new Intl.DateTimeFormat('en-u-ca-'+cal,{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(date);
@@ -568,19 +570,27 @@ function monthCalendarHTML(){
  const greg=window._calMode==='gregorian',cal=greg?'gregory':'persian';
  let first=parseISO(window._calCursor||isoOf(new Date()));
  while(calParts(first,cal).day>1)first.setDate(first.getDate()-1);
- const fp=calParts(first,cal),monthName=(greg?G_MONTHS:J_MONTHS)[fp.month-1];
+ const fp=calParts(first,cal);
+ // Gregorian mode is fully Gregorian-style: English month + weekday names,
+ // with the Persian (or Sorani) equivalent in parentheses. Jalali stays Persian.
+ let monthTitle;
+ if(greg){const en=G_MONTHS_EN[fp.month-1]+' '+fp.year;
+  if(lang()==='en')monthTitle='<span dir="ltr">'+en+'</span>';
+  else if(lang()==='ckb')monthTitle='<span dir="ltr">'+en+'</span> ('+(CKB[G_MONTHS[fp.month-1]]||G_MONTHS[fp.month-1])+' '+fp.year.toLocaleString('ar-EG',{useGrouping:false})+')';
+  else monthTitle='<span dir="ltr">'+en+'</span> ('+G_MONTHS[fp.month-1]+' '+fp.year.toLocaleString('fa-IR',{useGrouping:false})+')';}
+ else monthTitle=J_MONTHS[fp.month-1]+' '+fp.year.toLocaleString('fa-IR',{useGrouping:false});
  const days=[];const cur=new Date(first);
  while(calParts(cur,cal).month===fp.month){days.push(new Date(cur));cur.setDate(cur.getDate()+1);}
  const offset=(first.getDay()+1)%7; // Saturday first
  const todayIso=isoOf(new Date());
  const evByDay={};S.events.forEach(e=>{(evByDay[e.date]=evByDay[e.date]||[]).push(e);});
- const dow=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+ const dow=greg?G_DOW_EN:['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
  let cells=dow.map((d,i)=>'<div class="cal-dow'+(i===6?' fri':'')+'">'+d+'</div>').join('');
  for(let i=0;i<offset;i++)cells+='<div></div>';
  cells+=days.map(d=>{const iso=isoOf(d),p=calParts(d,cal),evs=evByDay[iso]||[];
   return '<button type="button" class="cal-cell'+(d.getDay()===5?' fri':'')+(iso===todayIso?' today':'')+'" onclick="eventForm(\''+iso+'\')" title="'+esc(faDate(iso))+' · '+esc(faDate(iso,'gregory'))+'"><span class="d">'+p.day.toLocaleString(greg?'en-US':'fa-IR')+'</span>'+
   evs.slice(0,2).map(e=>'<span class="cal-ev">'+esc(e.title)+'</span>').join('')+(evs.length>2?'<span class="cal-ev">+'+(evs.length-2).toLocaleString('fa-IR')+' رویداد دیگر</span>':'')+'</button>';}).join('');
- return '<div class="card"><h3 style="margin:0 0 12px">📅 '+(lang()==='en'?'Calendar':'تقویم')+'</h3><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthName+' '+fp.year.toLocaleString(greg?'en-US':'fa-IR')+'</h3>'+
+ return '<div class="card"><h3 style="margin:0 0 12px">📅 '+(lang()==='en'?'Calendar':'تقویم')+'</h3><div class="cal-head"><span class="icon-tile">📅</span><h3>'+monthTitle+'</h3>'+
  '<div class="seg"><button class="'+(!greg?'on':'')+'" onclick="calSetMode(\'jalali\')">شمسی</button><button class="'+(greg?'on':'')+'" onclick="calSetMode(\'gregorian\')">میلادی</button></div>'+
  '<button class="btn small secondary" onclick="calMove(-1)">ماه قبل</button><button class="btn small secondary" onclick="calToday()">امروز</button><button class="btn small secondary" onclick="calMove(1)">ماه بعد</button></div>'+
  '<div class="cal-grid">'+cells+'</div><p class="muted" style="margin:10px 2px 0">روی هر روز بزن تا برای همان روز رویداد ثبت کنی. امروز: '+esc(faDate(todayIso))+' · '+esc(faDate(todayIso,'gregory'))+'</p></div>';}
